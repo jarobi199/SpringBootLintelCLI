@@ -1,0 +1,25 @@
+package io.lintel.alert;
+
+import io.lintel.interfaces.AlertStrategy;
+import io.lintel.model.Project;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Component
+public class AlertManager {
+    private final List<AlertStrategy> strategies;
+
+    public AlertManager(List<AlertStrategy> strategies) {
+        this.strategies = strategies;
+    }
+
+    public List<AlertResult> evaluate(List<Project> projects) {
+        return projects.stream()
+            .flatMap(p -> strategies.stream()
+                .filter(s -> s.supports(p))
+                .flatMap(s -> s.evaluate(p).stream()))
+            .collect(Collectors.toList());
+    }
+}
