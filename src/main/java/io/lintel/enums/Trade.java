@@ -1,0 +1,6 @@
+package io.lintel.enums;
+
+public enum Trade {
+    ELECTRICAL, PLUMBING, CARPENTRY, FLOORING, PAINTING, HVAC, ROOFING,
+    MASONRY, GENERAL_CONTRACTOR, OTHER
+}
