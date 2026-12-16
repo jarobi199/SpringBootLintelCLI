@@ -12,6 +12,10 @@ import java.util.List;
 public class Project extends BudgetComposite {
     @Id
     private String id;
+    private String userId;
+    private String name;
+    private String description;
+    private ProjectStatus status;
     private List<Phase> phases = new ArrayList<>();
 
     // calculated, never stored
@@ -35,3 +39,9 @@ public class Project extends BudgetComposite {
     }
 
 }
+
+//	id, userId, name, description, status (enum ProjectStatus), List<Phase> phases.
+//	Extends BudgetComposite. Calculated, never stored: getBudget() (sum of phase budgets),
+//	the three costs, and the start and end dates. Helpers: findTask(id), getAllTasks(), getDependents(id),
+//	wouldCreateCycle(taskId, dependsOnId), isActive() (status PLANNING or IN_PROGRESS).
+//	Own MongoDB collection; the whole tree is embedded.
