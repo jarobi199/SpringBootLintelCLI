@@ -3,6 +3,7 @@ package io.lintel.util;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.time.LocalDate;
 import java.util.Scanner;
@@ -102,6 +103,19 @@ public class InputHandler {
         }
     }
 
+    public static BigDecimal getBigDecimalInput() {
+        while (true) {
+            String line = nextLine();
+            try
+            {
+                return new BigDecimal(line);
+            }
+            catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a decimal number:");
+            }
+        }
+    }
+
     public static LocalDate getDateInput() {
         while (true) {
             String line = nextLine();
@@ -143,4 +157,5 @@ public class InputHandler {
             Thread.currentThread().interrupt();
         }
     }
+
 }

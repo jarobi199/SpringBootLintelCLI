@@ -17,9 +17,9 @@ public class AlertManager {
 
     public List<AlertResult> evaluate(List<Project> projects) {
         return projects.stream()
-            .flatMap(p -> strategies.stream()
-                .filter(s -> s.supports(p))
-                .flatMap(s -> s.evaluate(p).stream()))
-            .collect(Collectors.toList());
+                .flatMap(p -> strategies.stream()
+                        .filter(s -> s.supports(p))
+                        .flatMap(s -> s.evaluate(p).stream()))
+                .collect(Collectors.toList());
     }
 }

@@ -1,21 +1,37 @@
 package io.lintel.model;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-public class Phase extends BudgetComposite {
+import java.math.BigDecimal;
+
+@Document(collection = "phase")
+public class Phase {
+    @Id
+    private String id;
+    private String projectId;
     private String name;
     private BigDecimal budget;
-    private List<Task> tasks = new ArrayList<>();
+    private String notes;
 
     public Phase() {
         //No argument constructor
     }
 
-    public Phase(String name, BigDecimal budget) {
-        this.name = name;
-        this.budget = budget;
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getProjectId() {
+        return projectId;
+    }
+
+    public void setProjectId(String projectId) {
+        this.projectId = projectId;
     }
 
     public String getName() {
@@ -34,18 +50,20 @@ public class Phase extends BudgetComposite {
         this.budget = budget;
     }
 
-    public void setTasks(List<Task> tasks) {
-        this.tasks = tasks;
+    public String getNotes() {
+        return notes;
     }
 
-    @Override
-    public String getLabel() {
-        return "";
+    public void setNotes(String notes) {
+        this.notes = notes;
     }
 
-    @Override
-    public List<Task> getChildren() {
-        return tasks;
-    }
+    public Phase(String projectId, String name, BigDecimal budget, String notes) {
+        this.projectId = projectId;
+        this.name = name;
+        this.budget = budget;
+        this.notes = notes;
 
+
+    }
 }

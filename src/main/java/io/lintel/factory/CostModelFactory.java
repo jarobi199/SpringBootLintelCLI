@@ -1,5 +1,7 @@
 package io.lintel.factory;
 
+import io.lintel.cost.FixedBidCostModel;
+import io.lintel.cost.HourlyLaborCostModel;
 import io.lintel.cost.MaterialsCostModel;
 import io.lintel.enums.CostModelType;
 import io.lintel.interfaces.CostModel;

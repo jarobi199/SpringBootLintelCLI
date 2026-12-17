@@ -4,34 +4,68 @@ import io.lintel.enums.ProjectStatus;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
-
 @Document(collection = "projects")
-public class Project extends BudgetComposite {
+public class Project {
     @Id
     private String id;
-    private List<Phase> phases = new ArrayList<>();
+    private String userId;
+    private String name;
+    private String description;
+    private ProjectStatus status = ProjectStatus.PLANNING;
 
-    // calculated, never stored
-    public BigDecimal getBudget() {
-        return phases.stream().map(Phase::getBudget)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    public Project() {
+        //No argument constructor
+    }
+
+    public Project(String userId, String name, String description, ProjectStatus status) {
+        this.userId = userId;
+        this.name = name;
+        this.description = description;
+        this.status = status;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public ProjectStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(ProjectStatus status) {
+        this.status = status;
     }
 
     public boolean isActive() {
         return status == ProjectStatus.PLANNING || status == ProjectStatus.IN_PROGRESS;
-    }
-
-    @Override
-    public String getLabel() {
-        return "";
-    }
-
-    @Override
-    public List<Phase> getChildren() {
-        return phases;
     }
 
 }
