@@ -21,10 +21,25 @@ public class ProjectsMenu implements IMenu {
             printOptions();
             choice = InputHandler.getIntegerInput();
             switch (choice) {
+                case 1 -> listAllProjects();
                 case 2 -> createProject();
             }
         }
         while (choice != 0);
+    }
+
+    public void listAllProjects() {
+        String value = null;
+
+        System.out.println("Please select a filter:");
+        System.out.println("[1] No filter");
+        System.out.println("[2] Filer by status]");
+        int choice = InputHandler.getIntegerInput();
+        if (choice == 2) {
+            System.out.println("Please enter the type of status that you would like to filter by (PLANNING, IN_PROGRESS, ON_HOLD, COMPLETED):");
+            value = InputHandler.getStringInput();
+        }
+        projectService.listAllProjects(choice, value);
     }
 
     public void createProject() {
