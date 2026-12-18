@@ -73,4 +73,9 @@ public class ProjectService {
         return InputHandler.selectFromList(projects,  "Please select a project");
     }
 
+    public void editProject(Project project, String projectName, String projectDescription) {
+        project.setName(projectName);
+        project.setDescription(projectDescription);
+        projectRepository.save(project);
+    }
 }

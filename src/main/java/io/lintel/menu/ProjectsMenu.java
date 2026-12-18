@@ -1,6 +1,7 @@
 package io.lintel.menu;
 
 import io.lintel.interfaces.IMenu;
+import io.lintel.model.Project;
 import io.lintel.service.ProjectService;
 import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Component;
@@ -22,10 +23,24 @@ public class ProjectsMenu implements IMenu {
             choice = InputHandler.getIntegerInput();
             switch (choice) {
                 case 1 -> listAllProjects();
+                case 4 -> editProject();
                 case 2 -> createProject();
             }
         }
         while (choice != 0);
+    }
+
+    public void editProject() {
+        Project project = projectService.listProjectsAndSelect();
+        if (project != null) {
+            System.out.println("Enter the new name of the project:");
+            String projectName = InputHandler.getStringInput();
+            System.out.println("Enter the new description for the project:");
+            String projectDescription = InputHandler.getStringInput();
+
+            projectService.editProject(project, projectName, projectDescription);
+            System.out.println("Project has been edited successfully!");
+        }
     }
 
     public void listAllProjects() {
