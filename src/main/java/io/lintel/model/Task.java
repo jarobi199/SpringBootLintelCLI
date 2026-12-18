@@ -114,6 +114,14 @@ public class Task {
         this.dependsOn = dependsOn;
     }
 
+    public String getNotes() {
+        return notes;
+    }
+
+    public void setNotes(String notes) {
+        this.notes = notes;
+    }
+
     public LocalDate getEndDate() {
         return startDate.plusDays(durationDays - 1L);
     }
