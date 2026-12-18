@@ -1,11 +1,14 @@
 package io.lintel.util;
 
+import io.lintel.interfaces.Summarizable;
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Scanner;
 
 public class InputHandler {
@@ -145,6 +148,30 @@ public class InputHandler {
     public static String formatAsMoney(double value) {
         return "$" + df.format(value);
     }
+
+    // Prints a numbered list; returns null if the user enters 0 (cancel).
+    public static <T extends Summarizable> T selectFromList(List<T> items, String prompt) {
+        for (int i = 0; i < items.size(); i++) {
+            System.out.println("[" + (i + 1) + "] " + items.get(i).getLabel());
+        }
+        System.out.println("[0] Cancel");
+        System.out.println(prompt);
+
+        while (true) {
+            int choice = getIntegerInput();
+
+            if (choice == 0) {
+                return null;
+            }
+
+            if (choice >= 1 && choice <= items.size()) {
+                return items.get(choice - 1);
+            }
+
+            System.out.println("Invalid selection. Enter a number from the list, or 0 to cancel:");
+        }
+    }
+
 
     // ----------------------------------------------------------------
     // Helpers

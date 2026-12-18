@@ -67,4 +67,10 @@ public class ProjectService {
             projectsTable.render();
         }
     }
+
+    public Project listProjectsAndSelect() {
+        List<Project> projects = projectRepository.findByUserId(SessionContext.getUser().getId());
+        return InputHandler.selectFromList(projects,  "Please select a project");
+    }
+
 }

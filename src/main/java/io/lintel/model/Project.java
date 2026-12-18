@@ -1,11 +1,12 @@
 package io.lintel.model;
 
 import io.lintel.enums.ProjectStatus;
+import io.lintel.interfaces.Summarizable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @Document(collection = "projects")
-public class Project {
+public class Project  implements Summarizable {
     @Id
     private String id;
     private String userId;
@@ -66,6 +67,11 @@ public class Project {
 
     public boolean isActive() {
         return status == ProjectStatus.PLANNING || status == ProjectStatus.IN_PROGRESS;
+    }
+
+    @Override
+    public String getLabel() {
+        return name;
     }
 
 }
