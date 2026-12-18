@@ -8,13 +8,16 @@ import org.springframework.stereotype.Component;
 public class MainMenu implements IMenu {
 
     private final AuthenticateMenu authenticateMenu;
+    private final ProjectsMenu projectsMenu;
     private final SettingsMenu settingsMenu;
     private final GoodbyeMenu goodbyeMenu;
 
     public MainMenu(AuthenticateMenu authenticateMenu,
+                    ProjectsMenu projectsMenu,
                     SettingsMenu settingsMenu,
                     GoodbyeMenu goodbyeMenu) {
         this.authenticateMenu = authenticateMenu;
+        this.projectsMenu = projectsMenu;
         this.settingsMenu = settingsMenu;
         this.goodbyeMenu = goodbyeMenu;
     }
@@ -32,6 +35,7 @@ public class MainMenu implements IMenu {
             printOptions();
             choice = InputHandler.getIntegerInput();
             menu = switch (choice) {
+                case 1 -> projectsMenu;
                 case 6 -> settingsMenu;
                 case 0 -> goodbyeMenu;
                default -> throw new IllegalStateException("Unexpected value: " + choice);
