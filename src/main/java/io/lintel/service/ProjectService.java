@@ -7,9 +7,11 @@ import io.lintel.authentication.SessionContext;
 import io.lintel.enums.ProjectStatus;
 import io.lintel.model.Project;
 import io.lintel.repository.ProjectRepository;
+import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Comparator;
 import java.util.List;
 
@@ -34,7 +36,7 @@ public class ProjectService {
         List<Project> projects = projectRepository.findByUserId(SessionContext.getUser().getId()).stream()
                 .sorted(Comparator.comparing(Project::getName)).toList();
         if (choice == 2) {
-            projects = projects.stream().filter(p -> p.getStatus().equals(ProjectStatus.valueOf(filter))).toList();
+            projects = projects.stream().filter(p -> p.getStatus().equals(ProjectStatus.valueOf(filter.toUpperCase()))).toList();
         }
 
         if (projects.isEmpty()) {
@@ -57,7 +59,10 @@ public class ProjectService {
                 int numberOfTasks = budgetService.tasksOf(p).size();
                 BigDecimal projectBudget = budgetService.budget(p);
                 BigDecimal projectedCost = budgetService.projected(budgetService.tasksOf(p));
-                projectsTable.row(p.getName(), p.getStatus().name(), equipment.getModel(), equipment.getEquipmentType().name(), equipment.getCondition().name(), equipment.getStatus().name(), InputHandler.formatAsMoney(equipment.getPrice()));
+                BigDecimal percentage = (projectedCost.compareTo(BigDecimal.ZERO) != 0) ?
+                        projectedCost.divide(projectBudget,  2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+                projectsTable.row(p.getName(), p.getStatus().name(), String.valueOf(numberOfPhases), String.valueOf(numberOfTasks), InputHandler.formatAsMoney(projectBudget.doubleValue()),
+                        InputHandler.formatAsMoney(projectedCost.doubleValue()), "%" + percentage);
             });
             projectsTable.render();
         }
