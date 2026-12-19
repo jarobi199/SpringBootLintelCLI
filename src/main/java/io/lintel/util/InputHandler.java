@@ -149,6 +149,10 @@ public class InputHandler {
         return "$" + df.format(value);
     }
 
+    public static String displayDateAsString(LocalDate localDate) {
+        return (localDate != null) ? localDate.toString() : "N/A";
+    }
+
     // Prints a numbered list; returns null if the user enters 0 (cancel).
     public static <T extends Summarizable> T selectFromList(List<T> items, String prompt) {
         for (int i = 0; i < items.size(); i++) {

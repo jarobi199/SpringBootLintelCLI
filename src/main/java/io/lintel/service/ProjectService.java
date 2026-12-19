@@ -6,12 +6,14 @@ import io.github.kusoroadeolu.clique.configuration.TableType;
 import io.lintel.authentication.SessionContext;
 import io.lintel.enums.ProjectStatus;
 import io.lintel.model.Project;
+import io.lintel.model.Task;
 import io.lintel.repository.ProjectRepository;
 import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 
@@ -77,5 +79,36 @@ public class ProjectService {
         project.setName(projectName);
         project.setDescription(projectDescription);
         projectRepository.save(project);
+    }
+
+    public void viewProjectDetail(Project project) {
+        System.out.println("| PROJECT DETAILS |");
+        Table projectTable = Clique.table(TableType.BOX_DRAW)
+                .headers(
+                        "[*blue, bold]NAME[/]",
+                        "[*blue, bold]DESCRIPTION[/]",
+                        "[*blue, bold]STATUS[/]",
+                        "[*blue, bold]BUDGET[/]",
+                        "[*blue, bold]ESTIMATED COST[/]",
+                        "[*blue, bold]ACTUAL COST[/]",
+                        "[*blue, bold]PROJECTED COST[/]",
+                        "[*blue, bold]START DATE[/]",
+                        "[*blue, bold]END DATE[/]",
+                        "[*blue, bold]REMAINING BUDGET[/]"
+                );
+
+        List<Task> projectTasks = budgetService.tasksOf(project);
+        BigDecimal projectBudget = budgetService.budget(project);
+        BigDecimal estimatedCost = budgetService.estimated(projectTasks);
+        BigDecimal projectedCost = budgetService.projected(projectTasks);
+        BigDecimal actualCost = budgetService.actual(projectTasks);
+        LocalDate startDate = budgetService.startDate(projectTasks);
+        LocalDate endDate = budgetService.endDate(projectTasks);
+        BigDecimal remainingBudget = projectBudget.subtract(projectedCost);
+
+        projectTable.row(project.getName(), project.getDescription(), project.getStatus().name(), InputHandler.formatAsMoney(projectBudget.doubleValue()),
+                    InputHandler.formatAsMoney(estimatedCost.doubleValue()), InputHandler.formatAsMoney(actualCost.doubleValue()), InputHandler.formatAsMoney(projectedCost.doubleValue()),
+                InputHandler.displayDateAsString(startDate), InputHandler.displayDateAsString(endDate), InputHandler.formatAsMoney(remainingBudget.doubleValue()));
+        projectTable.render();
     }
 }

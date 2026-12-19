@@ -23,11 +23,19 @@ public class ProjectsMenu implements IMenu {
             choice = InputHandler.getIntegerInput();
             switch (choice) {
                 case 1 -> listAllProjects();
+                case 3 -> viewProjectDetail();
                 case 4 -> editProject();
                 case 2 -> createProject();
             }
         }
         while (choice != 0);
+    }
+
+    public void viewProjectDetail() {
+        Project project = projectService.listProjectsAndSelect();
+        if (project != null) {
+            projectService.viewProjectDetail(project);
+        }
     }
 
     public void editProject() {
