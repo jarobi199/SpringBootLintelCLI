@@ -37,7 +37,7 @@ public class SettingsMenu implements IMenu {
             String username = InputHandler.getStringInput();
 
             if(SessionContext.getUser().getUsername().equals(username)) {
-                System.out.println("You cannot delete yourself! Please enter a different username");
+                System.out.println("You cannot delete yourself!");
             }
             else
             {
@@ -47,6 +47,10 @@ public class SettingsMenu implements IMenu {
                     userService.deleteUser(username);
                 }
             }
+        }
+        else
+        {
+            System.out.println("The current user is not authorized!");
         }
     }
 
@@ -68,6 +72,10 @@ public class SettingsMenu implements IMenu {
             {
                 System.out.println("This user already exists and cannot be added!");
             }
+        }
+        else
+        {
+            System.out.println("The current user is not authorized!");
         }
     }
 

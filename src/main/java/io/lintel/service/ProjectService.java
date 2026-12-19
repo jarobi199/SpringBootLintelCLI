@@ -80,7 +80,8 @@ public class ProjectService {
     }
 
     public Project listProjectsAndSelect() {
-        List<Project> projects = projectRepository.findByUserId(SessionContext.getUser().getId());
+        List<Project> projects = projectRepository.findByUserId(SessionContext.getUser().getId()).stream()
+                .sorted(Comparator.comparing(Project::getName)).toList();
         return InputHandler.selectFromList(projects,  "Please select a project");
     }
 
