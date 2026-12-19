@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 
 @Service
@@ -63,6 +64,13 @@ public class BudgetService {
 
     private BigDecimal sum(List<Task> tasks, Function<Task, BigDecimal> cost) {
         return tasks.stream().map(cost).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public void displayPhasesTasks(List<Task> tasks) {
+        tasks.forEach(task -> {
+            Optional<Phase> optionalPhase = phaseRepository.findById(task.getPhaseId());
+            System.out.println("Phase: " + (optionalPhase.isPresent() ? optionalPhase.get().getName() : " ")  + " > Task: " + task.getName());
+        });
     }
 
     public void displayPhasesTasks(Project project) {

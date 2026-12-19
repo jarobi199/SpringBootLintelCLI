@@ -70,10 +70,10 @@ public class ProjectService {
                 int numberOfTasks = budgetService.tasksOf(p).size();
                 BigDecimal projectBudget = budgetService.budget(p);
                 BigDecimal projectedCost = budgetService.projected(budgetService.tasksOf(p));
-                BigDecimal percentage = (projectedCost.compareTo(BigDecimal.ZERO) != 0) ?
-                        projectedCost.divide(projectBudget,  2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+                BigDecimal percentage = (projectBudget.compareTo(BigDecimal.ZERO) != 0) ?
+                        projectedCost.divide(projectBudget,  2, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100)) : BigDecimal.ZERO;
                 projectsTable.row(p.getName(), p.getStatus().name(), String.valueOf(numberOfPhases), String.valueOf(numberOfTasks), InputHandler.formatAsMoney(projectBudget.doubleValue()),
-                        InputHandler.formatAsMoney(projectedCost.doubleValue()), "%" + percentage);
+                        InputHandler.formatAsMoney(projectedCost.doubleValue()), percentage +"%" );
             });
             projectsTable.render();
         }
@@ -151,7 +151,8 @@ public class ProjectService {
         boolean result = true;
         if ((ProjectStatus.COMPLETED.equals(projectStatus)) && !areTasksDone(project)) {
             System.out.println("The following tasks must be marked as DONE before changing the project status to COMPLETED:");
-            budgetService.displayPhasesTasks(project);
+            List<Task> tasks = budgetService.tasksOf(project).stream().filter(t -> !TaskStatus.DONE.equals(t.getStatus())).toList();
+            budgetService.displayPhasesTasks(tasks);
             result = false;
         }
         else
@@ -164,7 +165,7 @@ public class ProjectService {
     }
 
     public boolean areTasksDone(Project project) {
-       return budgetService.tasksOf(project).stream().anyMatch(t -> !t.getStatus().equals(TaskStatus.DONE));
+       return budgetService.tasksOf(project).stream().allMatch(t -> t.getStatus().equals(TaskStatus.DONE));
     }
 
 }

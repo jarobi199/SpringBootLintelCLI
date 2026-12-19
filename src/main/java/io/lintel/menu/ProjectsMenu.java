@@ -84,7 +84,7 @@ public class ProjectsMenu implements IMenu {
 
         System.out.println("Please select a filter:");
         System.out.println("[1] No filter");
-        System.out.println("[2] Filer by status");
+        System.out.println("[2] Filter by status");
         int choice = InputHandler.getIntegerInput();
         if (choice == 2) {
             System.out.println("Please enter the type of status that you would like to filter by (PLANNING, IN_PROGRESS, ON_HOLD, COMPLETED):");
