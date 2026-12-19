@@ -65,4 +65,14 @@ public class BudgetService {
         return tasks.stream().map(cost).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
+    public void displayPhasesTasks(Project project) {
+        List<Phase> phases = phasesOf(project);
+        phases.forEach(phase -> {
+            List<Task> tasks = tasksOf(phase);
+            tasks.forEach(task -> {
+                System.out.println("Phase: " + phase.getName() + " > Task: " + task.getName());
+            });
+        });
+    }
+
 }

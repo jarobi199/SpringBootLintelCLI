@@ -1,5 +1,6 @@
 package io.lintel.menu;
 
+import io.lintel.enums.ProjectStatus;
 import io.lintel.interfaces.IMenu;
 import io.lintel.model.Project;
 import io.lintel.service.ProjectService;
@@ -26,11 +27,25 @@ public class ProjectsMenu implements IMenu {
                 case 2 -> createProject();
                 case 3 -> viewProjectDetail();
                 case 4 -> editProject();
-                case 5 -> deleteProject();
+                case 5 -> changeProjectStatus();
+                case 6 -> deleteProject();
             }
         }
         while (choice != 0);
     }
+
+    public void changeProjectStatus() {
+        Project project = projectService.listProjectsAndSelect();
+        if (project != null) {
+            System.out.println("Select the new project status (PLANNING, IN_PROGRESS, ON_HOLD, COMPLETED):");
+            ProjectStatus projectStatus = ProjectStatus.valueOf(InputHandler.getStringInput().toUpperCase());
+            boolean changed = projectService.changeStatus(project, projectStatus);
+            if (changed) {
+                System.out.println("The project status has been changed!");
+            }
+        }
+    }
+
 
     public void deleteProject() {
         Project project = projectService.listProjectsAndSelect();
@@ -95,7 +110,7 @@ public class ProjectsMenu implements IMenu {
         System.out.println("[3] View project detail");
         System.out.println("[4] Edit project");
         System.out.println("[5] Change project status");
-        System.out.println("[5] Delete project");
+        System.out.println("[6] Delete project");
         System.out.println("[0] Back");
         System.out.println("Please make a selection:");
     }

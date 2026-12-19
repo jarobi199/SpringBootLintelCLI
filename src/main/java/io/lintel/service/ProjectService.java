@@ -6,6 +6,7 @@ import io.github.kusoroadeolu.clique.configuration.TableType;
 import io.lintel.alert.AlertManager;
 import io.lintel.authentication.SessionContext;
 import io.lintel.enums.ProjectStatus;
+import io.lintel.enums.TaskStatus;
 import io.lintel.model.Phase;
 import io.lintel.model.Project;
 import io.lintel.model.Task;
@@ -145,4 +146,25 @@ public class ProjectService {
         phaseRepository.deleteAll(phases);
         projectRepository.delete(project);
     }
+
+    public boolean changeStatus(Project project, ProjectStatus projectStatus) {
+        boolean result = true;
+        if ((ProjectStatus.COMPLETED.equals(projectStatus)) && !areTasksDone(project)) {
+            System.out.println("The following tasks must be marked as DONE before changing the project status to COMPLETED:");
+            budgetService.displayPhasesTasks(project);
+            result = false;
+        }
+        else
+        {
+            project.setStatus(projectStatus);
+            projectRepository.save(project);
+        }
+
+        return result;
+    }
+
+    public boolean areTasksDone(Project project) {
+       return budgetService.tasksOf(project).stream().anyMatch(t -> !t.getStatus().equals(TaskStatus.DONE));
+    }
+
 }
