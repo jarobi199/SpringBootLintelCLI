@@ -155,6 +155,9 @@ public class ProjectService {
             budgetService.displayPhasesTasks(tasks);
             result = false;
         }
+        else if (ProjectStatus.COMPLETED.equals(project.getStatus())) {
+            System.out.println("You cannot change the status of a project that is already marked as COMPLETED.");
+        }
         else
         {
             project.setStatus(projectStatus);
