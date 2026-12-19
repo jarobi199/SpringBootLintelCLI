@@ -3,8 +3,10 @@ package io.lintel.service;
 import io.github.kusoroadeolu.clique.Clique;
 import io.github.kusoroadeolu.clique.components.Table;
 import io.github.kusoroadeolu.clique.configuration.TableType;
+import io.lintel.alert.AlertManager;
 import io.lintel.authentication.SessionContext;
 import io.lintel.enums.ProjectStatus;
+import io.lintel.model.Phase;
 import io.lintel.model.Project;
 import io.lintel.model.Task;
 import io.lintel.repository.ProjectRepository;
@@ -110,5 +112,23 @@ public class ProjectService {
                     InputHandler.formatAsMoney(estimatedCost.doubleValue()), InputHandler.formatAsMoney(actualCost.doubleValue()), InputHandler.formatAsMoney(projectedCost.doubleValue()),
                 InputHandler.displayDateAsString(startDate), InputHandler.displayDateAsString(endDate), InputHandler.formatAsMoney(remainingBudget.doubleValue()));
         projectTable.render();
+
+        List<Phase> phases = budgetService.phasesOf(project);
+        if (!phases.isEmpty()) {
+            System.out.println("| PHASE SUMMARY |");
+            Table phaseTable = Clique.table(TableType.BOX_DRAW)
+                    .headers(
+                            "[*blue, bold]NAME[/]",
+                            "[*blue, bold]BUDGET[/]",
+                            "[*blue, bold]PROJECTED COST[/]"
+                    );
+
+            phases.forEach(phase -> {
+                BigDecimal phaseProjectedCost = budgetService.projected(budgetService.tasksOf(phase));
+                String alertMessage = (phaseProjectedCost.compareTo(phase.getBudget()) > 0) ? AlertManager.ANSI_RED + " (OVER BUDGET)" + AlertManager.ANSI_RESET : "";
+                phaseTable.row(phase.getName(), InputHandler.formatAsMoney(phase.getBudget().doubleValue()), InputHandler.formatAsMoney(phaseProjectedCost.doubleValue()) + alertMessage);
+            });
+            phaseTable.render();
+        }
     }
 }

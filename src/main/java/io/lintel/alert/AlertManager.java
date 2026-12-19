@@ -11,6 +11,9 @@ import java.util.stream.Collectors;
 public class AlertManager {
     private final List<AlertStrategy> strategies;
 
+    public static final String ANSI_RESET = "\u001B[0m";
+    public static final String ANSI_RED = "\u001B[31m";
+
     public AlertManager(List<AlertStrategy> strategies) {
         this.strategies = strategies;
     }
