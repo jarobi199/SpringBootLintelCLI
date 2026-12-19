@@ -36,7 +36,7 @@ public class MainMenu implements IMenu {
             choice = InputHandler.getIntegerInput();
             menu = switch (choice) {
                 case 1 -> projectsMenu;
-                case 6 -> settingsMenu;
+                case 7 -> settingsMenu;
                 case 0 -> goodbyeMenu;
                default -> throw new IllegalStateException("Unexpected value: " + choice);
             };
