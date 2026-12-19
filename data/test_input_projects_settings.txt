@@ -1,0 +1,306 @@
+# =====================================================================
+# Lintel test input: Projects menu and Settings menu
+#
+# HOW TO USE
+#   1. In InputHandler set DEBUG = true and point DEBUG_FILE at this file.
+#   2. Start with a clean slate: user dstucky/password (ADMINISTRATOR) exists,
+#      dstucky owns no projects, and no other users exist.
+#   3. Blank lines and lines starting with # are skipped, so an empty
+#      string cannot be entered from this file.
+#   4. Settings is [7] on the main menu.
+#   5. Login is manual now (AuthenticateMenu.show), so TEST 0 logs in.
+#
+# The run is repeatable: it deletes everything it creates and restores
+# the dstucky password to "password".
+# =====================================================================
+
+# =====================================================================
+# PROJECTS MENU
+# =====================================================================
+
+# --- TEST 0: Login, bad credentials first
+# EXPECT: "Invalid username or password!" then the prompts repeat
+wronguser
+wrongpass
+dstucky
+password
+
+# --- TEST 1: Main menu -> Projects
+1
+
+# --- TEST 2: List projects when none exist (no filter)
+# EXPECT: "No projects found"
+1
+1
+
+# --- TEST 3: Non-numeric input, then an unknown option
+# EXPECT: "Invalid input. Please enter a whole number:" then 99 is ignored and the menu reprints
+abc
+99
+
+# --- TEST 4: Create three projects
+# EXPECT: "Project created successfully!" after each
+2
+Kitchen Remodel
+Full gut renovation of the main kitchen
+2
+Bathroom Refresh
+Update vanity, tile, and fixtures
+2
+Garage Conversion
+Convert the two-car garage into a home office
+
+# --- TEST 5: List all, no filter
+# EXPECT: three rows sorted by name: Bathroom Refresh, Garage Conversion, Kitchen Remodel
+# EXPECT: all PLANNING, 0 phases, 0 tasks, $0.00 budget, $0.00 projected
+1
+1
+
+# --- TEST 6: Filter by status, lowercase input
+# EXPECT: all three projects (status is upper-cased before matching)
+1
+2
+planning
+
+# --- TEST 7: Filter by a status nobody has
+# EXPECT: "No projects found"
+1
+2
+IN_PROGRESS
+
+# --- TEST 8: Filter menu choice that is neither 1 nor 2
+# EXPECT: treated as no filter, all three projects listed
+1
+3
+
+# --- TEST 9: View project detail (select the first project)
+# EXPECT: the selection list is sorted by name: [1] Bathroom Refresh [2] Garage Conversion [3] Kitchen Remodel
+# EXPECT: Kitchen Remodel detail, all money $0.00, dates N/A, no PHASE SUMMARY
+3
+3
+
+# --- TEST 10: View project detail, cancel
+# EXPECT: returns to the Projects menu, nothing printed
+3
+0
+
+# --- TEST 11: View project detail, invalid selections then cancel
+# EXPECT: "Invalid selection..." for 9 and for -1, then cancel
+3
+9
+-1
+0
+
+# --- TEST 12: Edit project
+# EXPECT: "Project has been edited successfully!" (editing Kitchen Remodel, [3])
+4
+3
+Kitchen Remodel 2026
+Full gut renovation including new cabinets and appliances
+
+# --- TEST 13: Edit project, cancel
+# EXPECT: nothing changes
+4
+0
+
+# --- TEST 14: List all to confirm the edit
+# EXPECT: Bathroom Refresh, Garage Conversion, Kitchen Remodel 2026 (sorted by name)
+1
+1
+
+# --- TEST 15: Change status, lowercase input
+# EXPECT: "The project status has been changed!"
+5
+3
+in_progress
+
+# --- TEST 16: Change status to ON_HOLD, then back to IN_PROGRESS
+5
+3
+ON_HOLD
+5
+3
+IN_PROGRESS
+
+# --- TEST 17: Filter by IN_PROGRESS
+# EXPECT: only Kitchen Remodel 2026
+1
+2
+IN_PROGRESS
+
+# --- TEST 18: Complete a project that has no tasks (Bathroom Refresh)
+# EXPECT: allowed (no tasks), "The project status has been changed!"
+5
+1
+COMPLETED
+
+# --- TEST 19: Reopen a COMPLETED project
+# EXPECT: "You cannot change the status of a project that is already marked as COMPLETED." and no "changed!" line
+5
+1
+PLANNING
+
+# --- TEST 20: Delete, cancel selection
+6
+0
+
+# --- TEST 21: Delete, answer N
+# EXPECT: no "deleted" message, project still exists
+6
+2
+N
+
+# --- TEST 22: Delete Garage Conversion ([2]), answer lowercase y
+# EXPECT: "The project has been deleted successfully!"
+6
+2
+y
+
+# --- TEST 23: List all after delete
+# EXPECT: two projects remain
+1
+1
+
+# --- TEST 24: Cleanup, delete the remaining two projects
+# EXPECT: Bathroom Refresh is [1] and is deleted, then Kitchen Remodel 2026 becomes [1] and is deleted
+6
+1
+Y
+6
+1
+Y
+
+# --- TEST 25: List all after cleanup
+# EXPECT: "No projects found"
+1
+1
+
+# --- TEST 26: Back to main menu
+0
+
+# =====================================================================
+# SETTINGS MENU (logged in as dstucky, ADMINISTRATOR)
+# =====================================================================
+
+# --- TEST 27: Main menu -> Settings
+# EXPECT: options 1, 2, 3, 0 are all shown
+7
+
+# --- TEST 28: Change password, wrong current password
+# EXPECT: "Your current password is incorrect. Your password was not changed."
+1
+wrongpass
+newpass1
+newpass1
+
+# --- TEST 29: Change password, confirmation does not match
+# EXPECT: "The passwords do not match. Your password was not changed."
+1
+password
+newpass1
+different
+
+# --- TEST 30: Change password, new equals current
+# EXPECT: "The new password must be different from your current password."
+1
+password
+password
+password
+
+# --- TEST 31: Change password, success
+# EXPECT: "Your password has been changed!"
+1
+password
+newpass1
+newpass1
+
+# --- TEST 32: Change it back (proves the new password was stored and verified)
+# EXPECT: "Your password has been changed!"
+1
+newpass1
+password
+password
+
+# --- TEST 33: Add a USER, lowercase role
+# EXPECT: "Your user has been added!"
+2
+Test User
+tuser1
+testpass
+user
+
+# --- TEST 34: Add a duplicate username
+# EXPECT: "This user already exists and cannot be added!"
+2
+Another Person
+tuser1
+otherpass
+USER
+
+# --- TEST 35: Add an ADMINISTRATOR
+# EXPECT: "Your user has been added!"
+2
+Second Admin
+admin2
+adminpass
+ADMINISTRATOR
+
+# --- TEST 36: Delete yourself
+# EXPECT: "You cannot delete yourself! ..." and the menu returns (no re-prompt)
+3
+dstucky
+
+# --- TEST 37: Delete a user that does not exist
+# NOTE: the confirmation is asked before the lookup
+# EXPECT: "User not found!"
+3
+nosuchuser
+Y
+
+# --- TEST 38: Delete, answer N
+# EXPECT: nothing happens, tuser1 still exists
+3
+tuser1
+N
+
+# --- TEST 39: Delete tuser1 and admin2
+# EXPECT: "User tuser1 has been deleted!" and "User admin2 has been deleted!"
+3
+tuser1
+Y
+3
+admin2
+y
+
+# --- TEST 40: Re-add tuser1 (proves the delete worked), then remove it
+# EXPECT: added, then deleted
+2
+Test User
+tuser1
+testpass
+USER
+3
+tuser1
+Y
+
+# --- TEST 41: Unknown option and non-numeric input
+abc
+9
+
+# --- TEST 42: Back to main menu, then Exit
+# EXPECT: "Goodbye!"
+0
+0
+
+# =====================================================================
+# CRASH TESTS (leave commented out; uncomment ONE, then it ends the run)
+# Each needs the lines above it for context, so paste it where noted.
+# =====================================================================
+# Invalid status on Change project status (Projects menu, project exists):
+#   5 / 1 / BOGUS          -> IllegalArgumentException
+# Invalid status filter (Projects menu):
+#   1 / 2 / BOGUS          -> IllegalArgumentException
+# Invalid role on Add user (Settings menu):
+#   2 / Name / user / pass / MANAGER   -> IllegalArgumentException
+# Main menu choices with no menu behind them:
+#   2, 3, 4, 5, or 8       -> IllegalStateException

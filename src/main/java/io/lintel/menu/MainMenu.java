@@ -9,15 +9,17 @@ public class MainMenu implements IMenu {
 
     private final AuthenticateMenu authenticateMenu;
     private final ProjectsMenu projectsMenu;
+    private final PhasesMenu phasesMenu;
     private final SettingsMenu settingsMenu;
     private final GoodbyeMenu goodbyeMenu;
 
     public MainMenu(AuthenticateMenu authenticateMenu,
-                    ProjectsMenu projectsMenu,
+                    ProjectsMenu projectsMenu, PhasesMenu phasesMenu,
                     SettingsMenu settingsMenu,
                     GoodbyeMenu goodbyeMenu) {
         this.authenticateMenu = authenticateMenu;
         this.projectsMenu = projectsMenu;
+        this.phasesMenu = phasesMenu;
         this.settingsMenu = settingsMenu;
         this.goodbyeMenu = goodbyeMenu;
     }
@@ -28,7 +30,7 @@ public class MainMenu implements IMenu {
 
         System.out.println();
         displayTitle();
-        authenticateMenu.show();
+        authenticateMenu.automaticLogin();
         System.out.println();
 
         do {
@@ -36,6 +38,7 @@ public class MainMenu implements IMenu {
             choice = InputHandler.getIntegerInput();
             menu = switch (choice) {
                 case 1 -> projectsMenu;
+                case 2 -> phasesMenu;
                 case 7 -> settingsMenu;
                 case 0 -> goodbyeMenu;
                default -> throw new IllegalStateException("Unexpected value: " + choice);
