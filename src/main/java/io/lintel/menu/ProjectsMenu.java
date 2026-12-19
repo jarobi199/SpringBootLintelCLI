@@ -23,12 +23,25 @@ public class ProjectsMenu implements IMenu {
             choice = InputHandler.getIntegerInput();
             switch (choice) {
                 case 1 -> listAllProjects();
+                case 2 -> createProject();
                 case 3 -> viewProjectDetail();
                 case 4 -> editProject();
-                case 2 -> createProject();
+                case 5 -> deleteProject();
             }
         }
         while (choice != 0);
+    }
+
+    public void deleteProject() {
+        Project project = projectService.listProjectsAndSelect();
+        if (project != null) {
+            System.out.println("Are you sure you want to delete this project? (Y/N):");
+            boolean answer = InputHandler.getBooleanInput();
+            if (answer) {
+                projectService.deleteProject(project);
+                System.out.println("The project has been deleted successfully!");
+            }
+        }
     }
 
     public void viewProjectDetail() {

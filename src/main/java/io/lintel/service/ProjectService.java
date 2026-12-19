@@ -9,7 +9,9 @@ import io.lintel.enums.ProjectStatus;
 import io.lintel.model.Phase;
 import io.lintel.model.Project;
 import io.lintel.model.Task;
+import io.lintel.repository.PhaseRepository;
 import io.lintel.repository.ProjectRepository;
+import io.lintel.repository.TaskRepository;
 import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Service;
 
@@ -23,10 +25,14 @@ import java.util.List;
 public class ProjectService {
 
     private final ProjectRepository projectRepository;
+    private final PhaseRepository phaseRepository;
+    private final TaskRepository taskRepository;
     private final BudgetService budgetService;
 
-    public ProjectService(ProjectRepository projectRepository, BudgetService budgetService) {
+    public ProjectService(ProjectRepository projectRepository, PhaseRepository phaseRepository, TaskRepository taskRepository, BudgetService budgetService) {
         this.projectRepository = projectRepository;
+        this.phaseRepository = phaseRepository;
+        this.taskRepository = taskRepository;
         this.budgetService = budgetService;
     }
 
@@ -130,5 +136,13 @@ public class ProjectService {
             });
             phaseTable.render();
         }
+    }
+
+    public void deleteProject(Project project) {
+        List<Task> tasks = budgetService.tasksOf(project);
+        taskRepository.deleteAll(tasks);
+        List<Phase> phases = budgetService.phasesOf(project);
+        phaseRepository.deleteAll(phases);
+        projectRepository.delete(project);
     }
 }
