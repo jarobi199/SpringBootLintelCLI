@@ -1,12 +1,13 @@
 package io.lintel.model;
 
+import io.lintel.interfaces.Summarizable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.math.BigDecimal;
 
 @Document(collection = "phase")
-public class Phase {
+public class Phase implements Summarizable {
     @Id
     private String id;
     private String projectId;
@@ -16,6 +17,13 @@ public class Phase {
 
     public Phase() {
         //No argument constructor
+    }
+
+    public Phase(String projectId, String name, BigDecimal budget, String notes) {
+        this.projectId = projectId;
+        this.name = name;
+        this.budget = budget;
+        this.notes = notes;
     }
 
     public String getId() {
@@ -58,12 +66,8 @@ public class Phase {
         this.notes = notes;
     }
 
-    public Phase(String projectId, String name, BigDecimal budget, String notes) {
-        this.projectId = projectId;
-        this.name = name;
-        this.budget = budget;
-        this.notes = notes;
-
-
+    @Override
+    public String getLabel() {
+        return name;
     }
 }

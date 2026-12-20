@@ -1,17 +1,24 @@
 package io.lintel.menu;
 
 import io.lintel.interfaces.IMenu;
+import io.lintel.model.Phase;
+import io.lintel.model.Project;
 import io.lintel.service.PhaseService;
+import io.lintel.service.ProjectService;
 import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
 
 @Component
 public class PhasesMenu implements IMenu {
 
     private final PhaseService phaseService;
+    private final ProjectService projectService;
 
-    public PhasesMenu(PhaseService phaseService) {
+    public PhasesMenu(PhaseService phaseService, ProjectService projectService) {
         this.phaseService = phaseService;
+        this.projectService = projectService;
     }
 
     @Override
@@ -21,10 +28,56 @@ public class PhasesMenu implements IMenu {
             printOptions();
             choice = InputHandler.getIntegerInput();
             switch (choice) {
-
+                case 2 -> addPhase();
+                case 3 -> editPhase();
             }
         }
         while (choice != 0);
+    }
+
+    public void editPhase() {
+        Project project = projectService.listProjectsAndSelect();
+        if (project != null) {
+            Phase phase = phaseService.listPhasesAndSelect(project);
+            if (phase != null) {
+                System.out.println("Enter the new phase name:");
+                String phaseName = InputHandler.getStringInput();
+                System.out.println("Enter the new phase budget:");
+                BigDecimal budget = InputHandler.getBigDecimalInput();
+                System.out.println("Enter the new notes:");
+                String notes = InputHandler.getStringInput();
+
+                phaseService.editPhase(phase, phaseName, budget, notes);
+                System.out.println("The phase has been added successfully!");
+            }
+            else
+            {
+                System.out.println("There are no phases available!");
+            }
+        }
+        else
+        {
+            System.out.println("There are no projects available!");
+        }
+    }
+
+    public void addPhase() {
+        Project project = projectService.listProjectsAndSelect();
+        if (project != null) {
+            System.out.println("Enter the phase name:");
+            String phaseName = InputHandler.getStringInput();
+            System.out.println("Enter the phase budget:");
+            BigDecimal budget = InputHandler.getBigDecimalInput();
+            System.out.println("Enter the notes:");
+            String notes = InputHandler.getStringInput();
+
+            phaseService.addPhase(project, phaseName, budget, notes);
+            System.out.println("The phase has been added successfully!");
+        }
+        else
+        {
+            System.out.println("There are no projects available");
+        }
     }
 
     public void printOptions() {

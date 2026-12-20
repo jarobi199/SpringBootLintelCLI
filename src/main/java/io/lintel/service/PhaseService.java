@@ -6,8 +6,10 @@ import io.lintel.model.Project;
 import io.lintel.model.Task;
 import io.lintel.repository.PhaseRepository;
 import io.lintel.repository.TaskRepository;
+import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -45,4 +47,20 @@ public class PhaseService {
         }
     }
 
+    public void addPhase(Project project, String phaseName, BigDecimal budget, String notes) {
+        Phase phase  = new Phase(project.getId(), phaseName, budget, notes);
+        phaseRepository.save(phase);
+    }
+
+    public Phase listPhasesAndSelect(Project project) {
+        List<Phase> phases = budgetService.phasesOf(project);
+        return InputHandler.selectFromList(phases,  "Please select a phase:");
+    }
+
+    public void editPhase(Phase phase, String phaseName, BigDecimal budget, String notes) {
+        phase.setName(phaseName);
+        phase.setBudget(budget);
+        phase.setNotes(notes);
+        phaseRepository.save(phase);
+    }
 }
