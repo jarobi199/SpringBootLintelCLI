@@ -100,7 +100,7 @@ public class ProjectService {
         }
         else
         {
-            System.err.println("No projects found.");
+            System.out.println("No projects found.");
         }
 
         return project;
