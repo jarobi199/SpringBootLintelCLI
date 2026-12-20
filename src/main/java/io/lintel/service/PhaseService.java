@@ -48,7 +48,8 @@ public class PhaseService {
             taskRepository.deleteAll(phaseTasks);
             phaseRepository.delete(phase);
             return true;
-        } catch (RuleViolationException e) {
+        }
+        catch (RuleViolationException e) {
             System.out.println(e.getMessage());
             return false;
         }
@@ -112,5 +113,4 @@ public class PhaseService {
         }
     }
 
-    // name, dates, status, vendor, estimated, actual, and projected cost.
 }

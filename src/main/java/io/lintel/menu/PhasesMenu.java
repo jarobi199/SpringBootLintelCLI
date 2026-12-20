@@ -31,9 +31,30 @@ public class PhasesMenu implements IMenu {
                 case 1 -> viewPhasesDetail();
                 case 2 -> addPhase();
                 case 3 -> editPhase();
+                case 4 -> removePhase();
             }
         }
         while (choice != 0);
+    }
+
+    public void removePhase() {
+        Project project = projectService.listProjectsAndSelect();
+        if (project != null) {
+            Phase phase = phaseService.listPhasesAndSelect(project);
+            if (phase != null) {
+                if(phaseService.removePhase(project, phase)) {
+                    System.out.println("The phase has been removed successfully!");
+                }
+            }
+            else
+            {
+                System.out.println("There are no phases available!");
+            }
+        }
+        else
+        {
+            System.out.println("There are no projects available!");
+        }
     }
 
     public void viewPhasesDetail() {
