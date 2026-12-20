@@ -51,14 +51,6 @@ public class PhasesMenu implements IMenu {
                     System.out.println("The phase has been removed successfully!");
                 }
             }
-            else
-            {
-                System.out.println("There are no phases available!");
-            }
-        }
-        else
-        {
-            System.out.println("There are no projects available!");
         }
     }
 
@@ -69,14 +61,6 @@ public class PhasesMenu implements IMenu {
             if (phase != null) {
                 phaseService.viewPhaseDetail(project, phase);
             }
-            else
-            {
-                System.out.println("There are no phases available!");
-            }
-        }
-        else
-        {
-            System.out.println("There are no projects available!");
         }
     }
 
@@ -95,14 +79,6 @@ public class PhasesMenu implements IMenu {
                 phaseService.editPhase(phase, phaseName, budget, notes);
                 System.out.println("The phase has been edited successfully!");
             }
-            else
-            {
-                System.out.println("There are no phases available!");
-            }
-        }
-        else
-        {
-            System.out.println("There are no projects available!");
         }
     }
 
@@ -118,10 +94,6 @@ public class PhasesMenu implements IMenu {
 
             phaseService.addPhase(project, phaseName, budget, notes);
             System.out.println("The phase has been added successfully!");
-        }
-        else
-        {
-            System.out.println("There are no projects available!");
         }
     }
 

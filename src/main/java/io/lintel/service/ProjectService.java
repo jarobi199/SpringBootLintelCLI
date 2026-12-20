@@ -81,7 +81,8 @@ public class ProjectService {
     }
 
     public Project listProjectsAndSelect(ProjectStatus excludeStatus) {
-        List<Project> projects = new ArrayList<>();
+        List<Project> projects = null;
+        Project project = null;
 
         if(excludeStatus != null) {
             projects = projectRepository.findByUserId(SessionContext.getUser().getId()).stream()
@@ -94,7 +95,15 @@ public class ProjectService {
                     .sorted(Comparator.comparing(Project::getName)).toList();
         }
 
-        return InputHandler.selectFromList(projects,  "Please select a project");
+        if (!projects.isEmpty()) {
+            project = InputHandler.selectFromList(projects,  "Please select a project");
+        }
+        else
+        {
+            System.err.println("No projects found.");
+        }
+
+        return project;
     }
 
     public void editProject(Project project, String projectName, String projectDescription) {

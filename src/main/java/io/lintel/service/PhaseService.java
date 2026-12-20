@@ -61,8 +61,18 @@ public class PhaseService {
     }
 
     public Phase listPhasesAndSelect(Project project) {
+        Phase phase = null;
         List<Phase> phases = budgetService.phasesOf(project);
-        return InputHandler.selectFromList(phases,  "Please select a phase:");
+
+        if(!phases.isEmpty()) {
+            phase = InputHandler.selectFromList(phases,  "Please select a phase:");
+        }
+        else
+        {
+            System.out.println("There are no phases for this project.");
+        }
+
+        return phase;
     }
 
     public void editPhase(Phase phase, String phaseName, BigDecimal budget, String notes) {
