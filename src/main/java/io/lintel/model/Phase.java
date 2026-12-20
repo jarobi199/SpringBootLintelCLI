@@ -6,7 +6,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.math.BigDecimal;
 
-@Document(collection = "phase")
+@Document(collection = "phases")
 public class Phase implements Summarizable {
     @Id
     private String id;

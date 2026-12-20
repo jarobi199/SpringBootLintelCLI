@@ -82,12 +82,14 @@ public class PhaseService {
                         "[*blue, bold]ESTIMATED COST[/]",
                         "[*blue, bold]ACTUAL COST[/]",
                         "[*blue, bold]PROJECTED COST[/]",
-                        "[*blue, bold]START DATET[/]",
+                        "[*blue, bold]REMAINING BUDGET[/]",
+                        "[*blue, bold]START DATE[/]",
                         "[*blue, bold]END DATE[/]"
                 );
         List<Task> tasks = budgetService.tasksOf(phase);
         phaseTable.row(phase.getName(), InputHandler.formatAsMoney(phase.getBudget().doubleValue()),  phase.getNotes(), InputHandler.formatAsMoney(budgetService.estimated(tasks).doubleValue()),
-                InputHandler.formatAsMoney(budgetService.actual(tasks).doubleValue()),  InputHandler.formatAsMoney(budgetService.projected(tasks).doubleValue()), budgetService.startDate(tasks).toString(), budgetService.endDate(tasks).toString());
+                InputHandler.formatAsMoney(budgetService.actual(tasks).doubleValue()),  InputHandler.formatAsMoney(budgetService.projected(tasks).doubleValue()),
+                InputHandler.formatAsMoney(phase.getBudget().subtract(budgetService.projected(tasks)).doubleValue()), InputHandler.displayDateAsString(budgetService.startDate(tasks)), InputHandler.displayDateAsString(budgetService.endDate(tasks)));
         phaseTable.render();
         System.out.println();
 
@@ -105,12 +107,22 @@ public class PhaseService {
                             "[*blue, bold]PROJECTED COST[/]"
                     );
             tasks.forEach(task -> {
-                Optional<Vendor> optionalVendor = vendorRepository.findById(task.getVendorId());
-                taskTable.row(task.getName(), task.getStartDate().toString(), task.getStartDate().plusDays(task.getDurationDays()).toString(), (optionalVendor.isPresent() ? optionalVendor.get().getName() : ""),
+                String vendorName = "N/A";
+                if(task.getVendorId() != null) {
+                    Optional<Vendor> vendor = vendorRepository.findById(task.getVendorId());
+                    if(vendor.isPresent()) {
+                        vendorName = vendor.get().getName();
+                    }
+                }
+                taskTable.row(task.getName(), task.getStartDate().toString(), task.getEndDate().toString(), task.getStatus().toString(),  vendorName,
                         InputHandler.formatAsMoney(task.getEstimatedCost().doubleValue()), InputHandler.formatAsMoney(task.getActualCost().doubleValue()), InputHandler.formatAsMoney(task.getProjectedCost().doubleValue()));
             });
             taskTable.render();
         }
+    }
+
+    public int countTasks(Phase phase) {
+        return budgetService.tasksOf(phase).size();
     }
 
 }

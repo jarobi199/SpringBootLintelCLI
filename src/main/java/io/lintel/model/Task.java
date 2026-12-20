@@ -11,7 +11,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-@Document(collection = "task")
+@Document(collection = "tasks")
 public class Task {
     @Id
     private String id;

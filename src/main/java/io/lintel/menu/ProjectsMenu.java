@@ -35,7 +35,7 @@ public class ProjectsMenu implements IMenu {
     }
 
     public void changeProjectStatus() {
-        Project project = projectService.listProjectsAndSelect();
+        Project project = projectService.listProjectsAndSelect(null);
         if (project != null) {
             System.out.println("Select the new project status (PLANNING, IN_PROGRESS, ON_HOLD, COMPLETED):");
             ProjectStatus projectStatus = ProjectStatus.valueOf(InputHandler.getStringInput().toUpperCase());
@@ -48,7 +48,7 @@ public class ProjectsMenu implements IMenu {
 
 
     public void deleteProject() {
-        Project project = projectService.listProjectsAndSelect();
+        Project project = projectService.listProjectsAndSelect(null);
         if (project != null) {
             System.out.println("Are you sure you want to delete this project? (Y/N):");
             boolean answer = InputHandler.getBooleanInput();
@@ -60,14 +60,14 @@ public class ProjectsMenu implements IMenu {
     }
 
     public void viewProjectDetail() {
-        Project project = projectService.listProjectsAndSelect();
+        Project project = projectService.listProjectsAndSelect(null);
         if (project != null) {
             projectService.viewProjectDetail(project);
         }
     }
 
     public void editProject() {
-        Project project = projectService.listProjectsAndSelect();
+        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
         if (project != null) {
             System.out.println("Enter the new name of the project:");
             String projectName = InputHandler.getStringInput();

@@ -1,5 +1,6 @@
 package io.lintel.menu;
 
+import io.lintel.enums.ProjectStatus;
 import io.lintel.interfaces.IMenu;
 import io.lintel.model.Phase;
 import io.lintel.model.Project;
@@ -38,11 +39,15 @@ public class PhasesMenu implements IMenu {
     }
 
     public void removePhase() {
-        Project project = projectService.listProjectsAndSelect();
+        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
             if (phase != null) {
-                if(phaseService.removePhase(project, phase)) {
+                int taskCount = phaseService.countTasks(phase);
+                System.out.println("Removing " + phase.getName() + " will also remove " + taskCount + " task(s).");
+                System.out.println("Are you sure you want to delete this phase? (Y/N)");
+                boolean answer = InputHandler.getBooleanInput();
+                if (answer && phaseService.removePhase(project, phase)) {
                     System.out.println("The phase has been removed successfully!");
                 }
             }
@@ -58,7 +63,7 @@ public class PhasesMenu implements IMenu {
     }
 
     public void viewPhasesDetail() {
-        Project project = projectService.listProjectsAndSelect();
+        Project project = projectService.listProjectsAndSelect(null);
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
             if (phase != null) {
@@ -76,7 +81,7 @@ public class PhasesMenu implements IMenu {
     }
 
     public void editPhase() {
-        Project project = projectService.listProjectsAndSelect();
+        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
             if (phase != null) {
@@ -88,7 +93,7 @@ public class PhasesMenu implements IMenu {
                 String notes = InputHandler.getStringInput();
 
                 phaseService.editPhase(phase, phaseName, budget, notes);
-                System.out.println("The phase has been added successfully!");
+                System.out.println("The phase has been edited successfully!");
             }
             else
             {
@@ -102,7 +107,7 @@ public class PhasesMenu implements IMenu {
     }
 
     public void addPhase() {
-        Project project = projectService.listProjectsAndSelect();
+        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
         if (project != null) {
             System.out.println("Enter the phase name:");
             String phaseName = InputHandler.getStringInput();
@@ -116,7 +121,7 @@ public class PhasesMenu implements IMenu {
         }
         else
         {
-            System.out.println("There are no projects available");
+            System.out.println("There are no projects available!");
         }
     }
 

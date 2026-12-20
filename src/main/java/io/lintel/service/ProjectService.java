@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -79,9 +80,20 @@ public class ProjectService {
         }
     }
 
-    public Project listProjectsAndSelect() {
-        List<Project> projects = projectRepository.findByUserId(SessionContext.getUser().getId()).stream()
-                .sorted(Comparator.comparing(Project::getName)).toList();
+    public Project listProjectsAndSelect(ProjectStatus excludeStatus) {
+        List<Project> projects = new ArrayList<>();
+
+        if(excludeStatus != null) {
+            projects = projectRepository.findByUserId(SessionContext.getUser().getId()).stream()
+                    .filter(p -> !p.getStatus().equals(excludeStatus))
+                    .sorted(Comparator.comparing(Project::getName)).toList();
+        }
+        else
+        {
+            projects = projectRepository.findByUserId(SessionContext.getUser().getId()).stream()
+                    .sorted(Comparator.comparing(Project::getName)).toList();
+        }
+
         return InputHandler.selectFromList(projects,  "Please select a project");
     }
 
