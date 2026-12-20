@@ -28,11 +28,30 @@ public class PhasesMenu implements IMenu {
             printOptions();
             choice = InputHandler.getIntegerInput();
             switch (choice) {
+                case 1 -> viewPhasesDetail();
                 case 2 -> addPhase();
                 case 3 -> editPhase();
             }
         }
         while (choice != 0);
+    }
+
+    public void viewPhasesDetail() {
+        Project project = projectService.listProjectsAndSelect();
+        if (project != null) {
+            Phase phase = phaseService.listPhasesAndSelect(project);
+            if (phase != null) {
+                phaseService.viewPhaseDetail(project, phase);
+            }
+            else
+            {
+                System.out.println("There are no phases available!");
+            }
+        }
+        else
+        {
+            System.out.println("There are no projects available!");
+        }
     }
 
     public void editPhase() {

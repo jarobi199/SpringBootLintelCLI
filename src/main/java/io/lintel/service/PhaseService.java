@@ -1,11 +1,16 @@
 package io.lintel.service;
 
+import io.github.kusoroadeolu.clique.Clique;
+import io.github.kusoroadeolu.clique.components.Table;
+import io.github.kusoroadeolu.clique.configuration.TableType;
 import io.lintel.exception.RuleViolationException;
 import io.lintel.model.Phase;
 import io.lintel.model.Project;
 import io.lintel.model.Task;
+import io.lintel.model.Vendor;
 import io.lintel.repository.PhaseRepository;
 import io.lintel.repository.TaskRepository;
+import io.lintel.repository.VendorRepository;
 import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Service;
 
@@ -18,11 +23,13 @@ public class PhaseService {
 
     private final PhaseRepository phaseRepository;
     private final TaskRepository taskRepository;
+    private final VendorRepository vendorRepository;
     private final BudgetService budgetService;
 
-    public PhaseService(PhaseRepository phaseRepository, TaskRepository taskRepository, BudgetService budgetService) {
+    public PhaseService(PhaseRepository phaseRepository, TaskRepository taskRepository, VendorRepository vendorRepository, BudgetService budgetService) {
         this.phaseRepository = phaseRepository;
         this.taskRepository = taskRepository;
+        this.vendorRepository = vendorRepository;
         this.budgetService = budgetService;
     }
 
@@ -63,4 +70,47 @@ public class PhaseService {
         phase.setNotes(notes);
         phaseRepository.save(phase);
     }
+
+    public void viewPhaseDetail(Project project, Phase phase) {
+        System.out.println("| PHASE |");
+        Table phaseTable = Clique.table(TableType.BOX_DRAW)
+                .headers(
+                        "[*blue, bold]NAME[/]",
+                        "[*blue, bold]BUDGET[/]",
+                        "[*blue, bold]NOTES[/]",
+                        "[*blue, bold]ESTIMATED COST[/]",
+                        "[*blue, bold]ACTUAL COST[/]",
+                        "[*blue, bold]PROJECTED COST[/]",
+                        "[*blue, bold]START DATET[/]",
+                        "[*blue, bold]END DATE[/]"
+                );
+        List<Task> tasks = budgetService.tasksOf(phase);
+        phaseTable.row(phase.getName(), InputHandler.formatAsMoney(phase.getBudget().doubleValue()),  phase.getNotes(), InputHandler.formatAsMoney(budgetService.estimated(tasks).doubleValue()),
+                InputHandler.formatAsMoney(budgetService.actual(tasks).doubleValue()),  InputHandler.formatAsMoney(budgetService.projected(tasks).doubleValue()), budgetService.startDate(tasks).toString(), budgetService.endDate(tasks).toString());
+        phaseTable.render();
+        System.out.println();
+
+        if(!tasks.isEmpty()) {
+            System.out.println("| TASKS |");
+            Table taskTable = Clique.table(TableType.BOX_DRAW)
+                    .headers(
+                            "[*blue, bold]NAME[/]",
+                            "[*blue, bold]START DATE[/]",
+                            "[*blue, bold]END DATE[/]",
+                            "[*blue, bold]STATUS[/]",
+                            "[*blue, bold]VENDOR[/]",
+                            "[*blue, bold]ESTIMATED COST[/]",
+                            "[*blue, bold]ACTUAL COST[/]",
+                            "[*blue, bold]PROJECTED COST[/]"
+                    );
+            tasks.forEach(task -> {
+                Optional<Vendor> optionalVendor = vendorRepository.findById(task.getVendorId());
+                taskTable.row(task.getName(), task.getStartDate().toString(), task.getStartDate().plusDays(task.getDurationDays()).toString(), (optionalVendor.isPresent() ? optionalVendor.get().getName() : ""),
+                        InputHandler.formatAsMoney(task.getEstimatedCost().doubleValue()), InputHandler.formatAsMoney(task.getActualCost().doubleValue()), InputHandler.formatAsMoney(task.getProjectedCost().doubleValue()));
+            });
+            taskTable.render();
+        }
+    }
+
+    // name, dates, status, vendor, estimated, actual, and projected cost.
 }
