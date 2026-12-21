@@ -96,7 +96,7 @@ public class ProjectService {
         }
 
         if (!projects.isEmpty()) {
-            project = InputHandler.selectFromList(projects,  "Please select a project");
+            project = InputHandler.selectFromList(projects,  "Please select a project:");
         }
         else
         {
