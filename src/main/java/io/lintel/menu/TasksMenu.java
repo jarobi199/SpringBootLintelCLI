@@ -1,16 +1,30 @@
 package io.lintel.menu;
 
+import io.lintel.enums.CostModelType;
+import io.lintel.enums.ProjectStatus;
+import io.lintel.factory.CostModelFactory;
+import io.lintel.interfaces.CostModel;
 import io.lintel.interfaces.IMenu;
+import io.lintel.model.Phase;
+import io.lintel.model.Project;
+import io.lintel.service.PhaseService;
+import io.lintel.service.ProjectService;
 import io.lintel.service.TaskService;
 import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
+
 @Component
 public class TasksMenu implements IMenu {
 
+    private final ProjectService projectService;
+    private final PhaseService phaseService;
     private final TaskService taskService;
 
-    public TasksMenu(TaskService taskService) {
+    public TasksMenu(ProjectService projectService, PhaseService phaseService, TaskService taskService) {
+        this.projectService = projectService;
+        this.phaseService = phaseService;
         this.taskService = taskService;
     }
 
@@ -29,7 +43,25 @@ public class TasksMenu implements IMenu {
     }
 
     public void addTask() {
+        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
+        if (project != null) {
+            Phase phase = phaseService.listPhasesAndSelect(project);
+            if (phase != null) {
+                System.out.println("Enter the name of the task:");
+                String name = InputHandler.getStringInput();
+                System.out.println("Enter the start date (yyyy-MM-dd):");
+                LocalDate startDate = InputHandler.getDateInput();
+                System.out.println("Enter the duration of the task in days:");
+                int duration = InputHandler.getIntegerInput();
+                System.out.println("Enter the notes:");
+                String notes = InputHandler.getStringInput();
+                System.out.println("Enter the cost model type (FIXED_BID, HOURLY_LABOR, MATERIALS):");
+                CostModelType costModelType = CostModelType.valueOf(InputHandler.getStringInput().toUpperCase());
+                CostModel costModel = CostModelFactory.create(costModelType);
 
+                taskService.addTask(phase, name, startDate, duration, notes, costModel);
+            }
+        }
     }
 
     public void printOptions() {

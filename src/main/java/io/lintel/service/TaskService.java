@@ -1,12 +1,15 @@
 package io.lintel.service;
 
+import io.lintel.enums.TaskStatus;
 import io.lintel.exception.RuleViolationException;
+import io.lintel.interfaces.CostModel;
 import io.lintel.model.Phase;
 import io.lintel.model.Project;
 import io.lintel.model.Task;
 import io.lintel.repository.TaskRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -93,6 +96,11 @@ public class TaskService {
     // moving a task is just a new phaseId — the id and every dependency survive
     public void moveTask(Task task, Phase targetPhase) {
         task.setPhaseId(targetPhase.getId());
+        taskRepository.save(task);
+    }
+
+    public void addTask(Phase phase, String name, LocalDate startDate, int duration, String notes, CostModel costModel) {
+        Task task = new Task(phase.getId(), null, name, startDate, duration, TaskStatus.NOT_STARTED, costModel, notes);
         taskRepository.save(task);
     }
 

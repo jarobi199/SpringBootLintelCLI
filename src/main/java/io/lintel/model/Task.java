@@ -30,14 +30,13 @@ public class Task {
         //No argument constructor
     }
 
-    public Task(String phaseId, String vendorId, String name, LocalDate startDate, int durationDays, TaskStatus status, BigDecimal actualCost, CostModel costModel, String notes) {
+    public Task(String phaseId, String vendorId, String name, LocalDate startDate, int durationDays, TaskStatus status, CostModel costModel, String notes) {
         this.phaseId = phaseId;
         this.vendorId = vendorId;
         this.name = name;
         this.startDate = startDate;
         this.durationDays = durationDays;
         this.status = status;
-        this.actualCost = actualCost;
         this.costModel = costModel;
         this.notes = notes;
     }
