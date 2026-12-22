@@ -127,7 +127,7 @@ public class TaskService {
         return task;
     }
 
-    public void viewDetail(Task task) {
+    public void viewDetail(Task task, Project project) {
         System.out.println("| TASK DETAIL |");
         Table taskTable = Clique.table(TableType.BOX_DRAW)
                 .headers(
@@ -150,15 +150,21 @@ public class TaskService {
         System.out.println();
 
        if(!task.getDependsOn().isEmpty()) {
-           List<Task> dependencies = new ArrayList<>();
-           System.out.println("| DEPENDENCIES |");
+           List<Task> dependOnList = new ArrayList<>();
+           System.out.println("| DEPENDS ON |");
            for(String dependsOnId : task.getDependsOn()) {
-               taskRepository.findById(dependsOnId).ifPresent(dependencies::add);
+               taskRepository.findById(dependsOnId).ifPresent(dependOnList::add);
            }
-           displayTasks(dependencies);
+           displayTasks(dependOnList);
        }
 
-       //TODO: ADD TASKS THAT DEPEND ON TASKS HERE
+        List<Task> dependencies = budgetService.tasksOf(project).stream().filter(t -> !task.getId().equals(t.getId()))
+                .filter(t -> t.getDependsOn().contains(task.getId())).collect(Collectors.toList());
+
+        if (!dependencies.isEmpty()) {
+            System.out.println("| DEPENDENCIES|");
+            displayTasks(dependencies);
+        }
     }
 
     public void displayTasks(List<Task> tasks) {
@@ -175,13 +181,13 @@ public class TaskService {
                 );
         tasks.forEach(task -> {
             String vendorName = "N/A";
-            if(task.getVendorId() != null) {
+            if (task.getVendorId() != null) {
                 Optional<Vendor> vendor = vendorRepository.findById(task.getVendorId());
-                if(vendor.isPresent()) {
+                if (vendor.isPresent()) {
                     vendorName = vendor.get().getName();
                 }
             }
-            taskTable.row(task.getName(), task.getStartDate().toString(), task.getEndDate().toString(), task.getStatus().toString(),  vendorName,
+            taskTable.row(task.getName(), task.getStartDate().toString(), task.getEndDate().toString(), task.getStatus().toString(), vendorName,
                     InputHandler.formatAsMoney(task.getEstimatedCost().doubleValue()), InputHandler.formatAsMoney(task.getActualCost().doubleValue()), InputHandler.formatAsMoney(task.getProjectedCost().doubleValue()));
         });
         taskTable.render();

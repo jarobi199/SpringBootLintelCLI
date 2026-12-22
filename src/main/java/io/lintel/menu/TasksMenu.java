@@ -51,7 +51,7 @@ public class TasksMenu implements IMenu {
             if (phase != null) {
                 Task task = taskService.listTasksAndSelect(phase);
                 if (task != null) {
-                    taskService.viewDetail(task);
+                    taskService.viewDetail(task, project);
                 }
             }
         }
