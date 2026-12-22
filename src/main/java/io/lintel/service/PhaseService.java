@@ -7,10 +7,8 @@ import io.lintel.exception.RuleViolationException;
 import io.lintel.model.Phase;
 import io.lintel.model.Project;
 import io.lintel.model.Task;
-import io.lintel.model.Vendor;
 import io.lintel.repository.PhaseRepository;
 import io.lintel.repository.TaskRepository;
-import io.lintel.repository.VendorRepository;
 import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Service;
 
@@ -23,13 +21,13 @@ public class PhaseService {
 
     private final PhaseRepository phaseRepository;
     private final TaskRepository taskRepository;
-    private final VendorRepository vendorRepository;
+    private final TaskService taskService;
     private final BudgetService budgetService;
 
-    public PhaseService(PhaseRepository phaseRepository, TaskRepository taskRepository, VendorRepository vendorRepository, BudgetService budgetService) {
+    public PhaseService(PhaseRepository phaseRepository, TaskRepository taskRepository, TaskService taskService, BudgetService budgetService) {
         this.phaseRepository = phaseRepository;
         this.taskRepository = taskRepository;
-        this.vendorRepository = vendorRepository;
+        this.taskService = taskService;
         this.budgetService = budgetService;
     }
 
@@ -105,29 +103,7 @@ public class PhaseService {
 
         if(!tasks.isEmpty()) {
             System.out.println("| TASKS |");
-            Table taskTable = Clique.table(TableType.BOX_DRAW)
-                    .headers(
-                            "[*blue, bold]NAME[/]",
-                            "[*blue, bold]START DATE[/]",
-                            "[*blue, bold]END DATE[/]",
-                            "[*blue, bold]STATUS[/]",
-                            "[*blue, bold]VENDOR[/]",
-                            "[*blue, bold]ESTIMATED COST[/]",
-                            "[*blue, bold]ACTUAL COST[/]",
-                            "[*blue, bold]PROJECTED COST[/]"
-                    );
-            tasks.forEach(task -> {
-                String vendorName = "N/A";
-                if(task.getVendorId() != null) {
-                    Optional<Vendor> vendor = vendorRepository.findById(task.getVendorId());
-                    if(vendor.isPresent()) {
-                        vendorName = vendor.get().getName();
-                    }
-                }
-                taskTable.row(task.getName(), task.getStartDate().toString(), task.getEndDate().toString(), task.getStatus().toString(),  vendorName,
-                        InputHandler.formatAsMoney(task.getEstimatedCost().doubleValue()), InputHandler.formatAsMoney(task.getActualCost().doubleValue()), InputHandler.formatAsMoney(task.getProjectedCost().doubleValue()));
-            });
-            taskTable.render();
+            taskService.displayTasks(tasks);
         }
     }
 
