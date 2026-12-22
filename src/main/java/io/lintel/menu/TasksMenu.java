@@ -35,11 +35,16 @@ public class TasksMenu implements IMenu {
             printOptions();
             choice = InputHandler.getIntegerInput();
             switch (choice) {
+                case 1 -> viewTaskDetail();
                 case 2 -> addTask();
 
             }
         }
         while (choice != 0);
+    }
+
+    public void viewTaskDetail() {
+
     }
 
     public void addTask() {
