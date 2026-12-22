@@ -38,10 +38,27 @@ public class TasksMenu implements IMenu {
             switch (choice) {
                 case 1 -> viewTaskDetail();
                 case 2 -> addTask();
-
+                case 4 -> removeTask();
             }
         }
         while (choice != 0);
+    }
+
+    public void removeTask() {
+        Project project = projectService.listProjectsAndSelect(null);
+        if (project != null) {
+            Phase phase = phaseService.listPhasesAndSelect(project);
+            if (phase != null) {
+                Task task = taskService.listTasksAndSelect(phase);
+                if (task != null) {
+                    System.out.println("Are you sure that you want to remove this task?");
+                    boolean answer = InputHandler.getBooleanInput();
+                    if ((answer)  && taskService.removeTask(project, task)) {
+                        System.out.println("The task has been successfully removed!");
+                    }
+                }
+            }
+        }
     }
 
     public void viewTaskDetail() {

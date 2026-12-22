@@ -158,9 +158,7 @@ public class TaskService {
            displayTasks(dependOnList);
        }
 
-        List<Task> dependencies = budgetService.tasksOf(project).stream().filter(t -> !task.getId().equals(t.getId()))
-                .filter(t -> t.getDependsOn().contains(task.getId())).collect(Collectors.toList());
-
+        List<Task> dependencies = getDependents(project, task.getId());
         if (!dependencies.isEmpty()) {
             System.out.println("| DEPENDENCIES|");
             displayTasks(dependencies);
