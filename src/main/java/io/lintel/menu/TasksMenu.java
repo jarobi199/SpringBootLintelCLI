@@ -7,6 +7,7 @@ import io.lintel.interfaces.CostModel;
 import io.lintel.interfaces.IMenu;
 import io.lintel.model.Phase;
 import io.lintel.model.Project;
+import io.lintel.model.Task;
 import io.lintel.service.PhaseService;
 import io.lintel.service.ProjectService;
 import io.lintel.service.TaskService;
@@ -44,7 +45,16 @@ public class TasksMenu implements IMenu {
     }
 
     public void viewTaskDetail() {
-
+        Project project = projectService.listProjectsAndSelect(null);
+        if (project != null) {
+            Phase phase = phaseService.listPhasesAndSelect(project);
+            if (phase != null) {
+                Task task = taskService.listTasksAndSelect(phase);
+                if (task != null) {
+                    taskService.viewDetail(task);
+                }
+            }
+        }
     }
 
     public void addTask() {

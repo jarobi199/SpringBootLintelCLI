@@ -1,12 +1,18 @@
 package io.lintel.service;
 
+import io.github.kusoroadeolu.clique.Clique;
+import io.github.kusoroadeolu.clique.components.Table;
+import io.github.kusoroadeolu.clique.configuration.TableType;
 import io.lintel.enums.TaskStatus;
 import io.lintel.exception.RuleViolationException;
 import io.lintel.interfaces.CostModel;
 import io.lintel.model.Phase;
 import io.lintel.model.Project;
 import io.lintel.model.Task;
+import io.lintel.model.Vendor;
 import io.lintel.repository.TaskRepository;
+import io.lintel.repository.VendorRepository;
+import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -18,10 +24,12 @@ public class TaskService {
 
     private final BudgetService budgetService;
     private final TaskRepository taskRepository;
+    private final VendorRepository vendorRepository;
 
-    public TaskService(BudgetService budgetService, TaskRepository taskRepository) {
+    public TaskService(BudgetService budgetService, TaskRepository taskRepository, VendorRepository vendorRepository) {
         this.budgetService = budgetService;
         this.taskRepository = taskRepository;
+        this.vendorRepository = vendorRepository;
     }
 
     public boolean addDependency(Project project, Task task, Task dependsOn) {
@@ -104,4 +112,57 @@ public class TaskService {
         taskRepository.save(task);
     }
 
+    public Task listTasksAndSelect(Phase phase) {
+        Task task = null;
+        List<Task> tasks = budgetService.tasksOf(phase);
+
+        if(!tasks.isEmpty()) {
+            task = InputHandler.selectFromList(tasks,  "Please select a task:");
+        }
+        else
+        {
+            System.out.println("There are no tasks in this phase for this project.");
+        }
+
+        return task;
+    }
+
+    public void viewDetail(Task task) {
+        System.out.println("| TASK DETAIL |");
+        Table taskTable = Clique.table(TableType.BOX_DRAW)
+                .headers(
+                        "[*blue, bold]NAME[/]",
+                        "[*blue, bold]VENDOR NAME[/]",
+                        "[*blue, bold]START DATE[/]",
+                        "[*blue, bold]END DATE[/]",
+                        "[*blue, bold]DURATION[/]",
+                        "[*blue, bold]STATUS[/]",
+                        "[*blue, bold]COST DESCRIPTION[/]",
+                        "[*blue, bold]ESTIMATED COST[/]",
+                        "[*blue, bold]ACTUAL COST[/]",
+                        "[*blue, bold]PROJECTED COST[/]",
+                        "[*blue, bold]NOTES[/]"
+                );
+        Optional<Vendor> optionalVendor = vendorRepository.findById(task.getVendorId());
+        taskTable.row(task.getName(), (optionalVendor.isPresent() ? optionalVendor.get().getName() : "N/A"), task.getStartDate().toString(), task.getEndDate().toString(), String.valueOf(task.getDurationDays()), task.getStatus().toString(), task.getCostModel().describe(),
+                InputHandler.formatAsMoney(task.getEstimatedCost().doubleValue()), InputHandler.formatAsMoney(task.getActualCost().doubleValue()), InputHandler.formatAsMoney(task.getProjectedCost().doubleValue()), task.getNotes());
+        taskTable.render();
+        System.out.println();
+
+       if(!task.getDependsOn().isEmpty()) {
+           System.out.println("| DEPENDENCIES |");
+           Table dependencyTable = Clique.table(TableType.BOX_DRAW)
+                   .headers(
+                           "[*blue, bold]NAME[/]",
+                           "[*blue, bold]START DATE[/]",
+                           "[*blue, bold]END DATE[/]"
+                   );
+           for(String dependsOn : task.getDependsOn()) {
+               dependencyTable.row(task.getName(), task.getStartDate().toString(), task.getEndDate().toString());
+           }
+           dependencyTable.render();
+       }
+
+       //TODO: ADD TASKS THAT DEPEND ON TASKS HERE
+    }
 }

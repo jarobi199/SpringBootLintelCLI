@@ -3,6 +3,7 @@ package io.lintel.model;
 import io.lintel.enums.TaskStatus;
 import io.lintel.exception.RuleViolationException;
 import io.lintel.interfaces.CostModel;
+import io.lintel.interfaces.Summarizable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -12,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Document(collection = "tasks")
-public class Task {
+public class Task implements Summarizable {
     @Id
     private String id;
     private String phaseId;
@@ -151,4 +152,8 @@ public class Task {
         actualCost = amount;
     }
 
+    @Override
+    public String getLabel() {
+        return name + " (" + startDate + ")";
+    }
 }
