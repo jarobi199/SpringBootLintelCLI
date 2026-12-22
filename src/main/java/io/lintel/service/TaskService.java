@@ -143,8 +143,11 @@ public class TaskService {
                         "[*blue, bold]PROJECTED COST[/]",
                         "[*blue, bold]NOTES[/]"
                 );
-        Optional<Vendor> optionalVendor = vendorRepository.findById(task.getVendorId());
-        taskTable.row(task.getName(), (optionalVendor.isPresent() ? optionalVendor.get().getName() : "N/A"), task.getStartDate().toString(), task.getEndDate().toString(), String.valueOf(task.getDurationDays()), task.getStatus().toString(), task.getCostModel().describe(),
+        String vendorName  = Optional.ofNullable(task.getVendorId())
+                .flatMap(vendorRepository::findById)
+                .map(Vendor::getName)
+                .orElse("N/A");
+        taskTable.row(task.getName(),vendorName, task.getStartDate().toString(), task.getEndDate().toString(), String.valueOf(task.getDurationDays()), task.getStatus().toString(), task.getCostModel().describe(),
                 InputHandler.formatAsMoney(task.getEstimatedCost().doubleValue()), InputHandler.formatAsMoney(task.getActualCost().doubleValue()), InputHandler.formatAsMoney(task.getProjectedCost().doubleValue()), task.getNotes());
         taskTable.render();
         System.out.println();
