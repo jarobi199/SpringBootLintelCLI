@@ -8,6 +8,7 @@ import io.lintel.interfaces.IMenu;
 import io.lintel.model.Phase;
 import io.lintel.model.Project;
 import io.lintel.model.Task;
+import io.lintel.service.BudgetService;
 import io.lintel.service.PhaseService;
 import io.lintel.service.ProjectService;
 import io.lintel.service.TaskService;
@@ -15,6 +16,7 @@ import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Component
 public class TasksMenu implements IMenu {
@@ -22,11 +24,13 @@ public class TasksMenu implements IMenu {
     private final ProjectService projectService;
     private final PhaseService phaseService;
     private final TaskService taskService;
+    private final BudgetService budgetService;
 
-    public TasksMenu(ProjectService projectService, PhaseService phaseService, TaskService taskService) {
+    public TasksMenu(ProjectService projectService, PhaseService phaseService, TaskService taskService, BudgetService budgetService) {
         this.projectService = projectService;
         this.phaseService = phaseService;
         this.taskService = taskService;
+        this.budgetService = budgetService;
     }
 
     @Override
@@ -39,9 +43,53 @@ public class TasksMenu implements IMenu {
                 case 1 -> viewTaskDetail();
                 case 2 -> addTask();
                 case 4 -> removeTask();
+                case 7 -> addDependency();
+                case 8 -> removeDependency();
             }
         }
         while (choice != 0);
+    }
+
+    public void removeDependency() {
+        Project project = projectService.listProjectsAndSelect(null);
+        if (project != null) {
+            Phase phase = phaseService.listPhasesAndSelect(project);
+            if (phase != null) {
+                Task task = taskService.listTasksAndSelect(phase);
+                if (task != null) {
+                    List<Task> dependsOnList = taskService.getDependsOn(task);
+                    if(!dependsOnList.isEmpty()) {
+                        Task dependsOn = taskService.listTasksAndSelect(dependsOnList);
+                        if(dependsOn != null) {
+                            System.out.println("Are you sure you want to remove this dependency? (Y/N)");
+                            boolean result = InputHandler.getBooleanInput();
+                            if (result) {
+                                taskService.removeDependsOn(task, dependsOn);
+                                System.out.println("The dependency has been removed!");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public void addDependency() {
+        Project project = projectService.listProjectsAndSelect(null);
+        if (project != null) {
+            Phase phase = phaseService.listPhasesAndSelect(project);
+            if (phase != null) {
+                Task task = taskService.listTasksAndSelect(phase);
+                if (task != null) {
+                    List<Task> dependents = taskService.getDependents(project, task.getId());
+                    List<Task> tasks = budgetService.tasksOf(project).stream().filter(t -> !dependents.contains(t)).toList();
+                    Task dependsOn = taskService.listTasksAndSelect(tasks);
+                    if (taskService.addDependency(project, task, dependsOn)) {
+                        System.out.println("Task dependency has been added!");
+                    }
+                }
+            }
+        }
     }
 
     public void removeTask() {
@@ -92,6 +140,7 @@ public class TasksMenu implements IMenu {
                 CostModel costModel = CostModelFactory.create(costModelType);
 
                 taskService.addTask(phase, name, startDate, duration, notes, costModel);
+                System.out.println("The task has been successfully added!");
             }
         }
     }

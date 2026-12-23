@@ -84,6 +84,10 @@ public class TaskService {
                 .toList();
     }
 
+    public List<Task> getDependsOn(Task task) {
+        return task.getDependsOn().stream().flatMap(taskId -> taskRepository.findById(taskId).stream()).toList();
+    }
+
     public boolean removeTask(Project project, Task task) {
         boolean result = false;
         try {
@@ -115,6 +119,20 @@ public class TaskService {
     public Task listTasksAndSelect(Phase phase) {
         Task task = null;
         List<Task> tasks = budgetService.tasksOf(phase);
+
+        if(!tasks.isEmpty()) {
+            task = InputHandler.selectFromList(tasks,  "Please select a task:");
+        }
+        else
+        {
+            System.out.println("There are no tasks in this phase for this project.");
+        }
+
+        return task;
+    }
+
+    public Task listTasksAndSelect(List<Task> tasks) {
+        Task task = null;
 
         if(!tasks.isEmpty()) {
             task = InputHandler.selectFromList(tasks,  "Please select a task:");
@@ -194,4 +212,8 @@ public class TaskService {
         taskTable.render();
     }
 
+    public void removeDependsOn(Task task, Task dependsOn) {
+        task.getDependsOn().remove(dependsOn.getId());
+        taskRepository.save(task);
+    }
 }

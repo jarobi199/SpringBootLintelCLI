@@ -141,6 +141,7 @@ public class ProjectService {
                     InputHandler.formatAsMoney(estimatedCost.doubleValue()), InputHandler.formatAsMoney(actualCost.doubleValue()), InputHandler.formatAsMoney(projectedCost.doubleValue()),
                 InputHandler.displayDateAsString(startDate), InputHandler.displayDateAsString(endDate), InputHandler.formatAsMoney(remainingBudget.doubleValue()));
         projectTable.render();
+        System.out.println();
 
         List<Phase> phases = budgetService.phasesOf(project);
         if (!phases.isEmpty()) {
