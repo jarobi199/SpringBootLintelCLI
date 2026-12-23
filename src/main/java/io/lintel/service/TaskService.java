@@ -15,6 +15,7 @@ import io.lintel.repository.VendorRepository;
 import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -214,6 +215,20 @@ public class TaskService {
 
     public void removeDependsOn(Task task, Task dependsOn) {
         task.getDependsOn().remove(dependsOn.getId());
+        taskRepository.save(task);
+    }
+
+    public void updateStatus(Task task, TaskStatus status) {
+        task.setStatus(status);
+        taskRepository.save(task);
+    }
+
+    public void recordClearActualCost(Task task, int choice, BigDecimal amount) {
+        switch (choice) {
+            case 1 -> task.setActualCost(amount);
+            case 2 -> task.setActualCost(null);
+        }
+
         taskRepository.save(task);
     }
 }
