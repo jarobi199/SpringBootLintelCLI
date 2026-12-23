@@ -15,7 +15,6 @@ import io.lintel.repository.VendorRepository;
 import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -85,6 +84,10 @@ public class TaskService {
                 .toList();
     }
 
+    public List<Task> getDependsOn(Task task) {
+        return task.getDependsOn().stream().flatMap(taskId -> taskRepository.findById(taskId).stream()).toList();
+    }
+
     public boolean removeTask(Project project, Task task) {
         boolean result = false;
         try {
@@ -116,6 +119,20 @@ public class TaskService {
     public Task listTasksAndSelect(Phase phase) {
         Task task = null;
         List<Task> tasks = budgetService.tasksOf(phase);
+
+        if(!tasks.isEmpty()) {
+            task = InputHandler.selectFromList(tasks,  "Please select a task:");
+        }
+        else
+        {
+            System.out.println("There are no tasks in this phase for this project.");
+        }
+
+        return task;
+    }
+
+    public Task listTasksAndSelect(List<Task> tasks) {
+        Task task = null;
 
         if(!tasks.isEmpty()) {
             task = InputHandler.selectFromList(tasks,  "Please select a task:");
@@ -195,17 +212,8 @@ public class TaskService {
         taskTable.render();
     }
 
-    public void updateStatus(Task task, TaskStatus status) {
-        task.setStatus(status);
-        taskRepository.save(task);
-    }
-
-    public void recordClearActualCost(Task task, int choice, BigDecimal amount) {
-        switch (choice) {
-            case 1 -> task.setActualCost(amount);
-            case 2 -> task.setActualCost(null);
-        }
-
+    public void removeDependsOn(Task task, Task dependsOn) {
+        task.getDependsOn().remove(dependsOn.getId());
         taskRepository.save(task);
     }
 }
