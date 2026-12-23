@@ -2,6 +2,7 @@ package io.lintel.menu;
 
 import io.lintel.enums.CostModelType;
 import io.lintel.enums.ProjectStatus;
+import io.lintel.enums.TaskStatus;
 import io.lintel.factory.CostModelFactory;
 import io.lintel.interfaces.CostModel;
 import io.lintel.interfaces.IMenu;
@@ -14,6 +15,7 @@ import io.lintel.service.TaskService;
 import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Component
@@ -39,9 +41,59 @@ public class TasksMenu implements IMenu {
                 case 1 -> viewTaskDetail();
                 case 2 -> addTask();
                 case 4 -> removeTask();
+                case 5 -> updateTaskStatus();
+                case 6 -> recordClearActualCost();
             }
         }
         while (choice != 0);
+    }
+
+    public void recordClearActualCost() {
+        BigDecimal amount = BigDecimal.ZERO;
+        Project project = projectService.listProjectsAndSelect(null);
+        if (project != null) {
+            Phase phase = phaseService.listPhasesAndSelect(project);
+            if (phase != null) {
+                Task task = taskService.listTasksAndSelect(phase);
+                if (task != null) {
+                    System.out.println("Please select record or clear:");
+                    System.out.println("[1] Record");
+                    System.out.println("[2] Clear");
+                    int choice = InputHandler.getIntegerInput();
+
+                    if(choice == 1) {
+                        if(!TaskStatus.DONE.equals(task.getStatus())) {
+                            System.out.println("This task must be marked as DONE first in order to clear or record an actual cost!");
+                        }
+                        else
+                        {
+                            System.out.println("Please enter the amount for the actual cost:");
+                            amount = InputHandler.getBigDecimalInput();
+                            taskService.recordClearActualCost(task, choice, amount);
+                        }
+                    }
+                    else if(choice == 2) {
+                        taskService.recordClearActualCost(task, choice, amount);
+                    }
+                }
+            }
+        }
+    }
+
+    public void updateTaskStatus() {
+        Project project = projectService.listProjectsAndSelect(null);
+        if (project != null) {
+            Phase phase = phaseService.listPhasesAndSelect(project);
+            if (phase != null) {
+                Task task = taskService.listTasksAndSelect(phase);
+                if (task != null) {
+                    System.out.println("Please enter the task status (NOT_STARTED, IN_PROGRESS, DONE):");
+                    TaskStatus status = TaskStatus.valueOf(InputHandler.getStringInput().toUpperCase());
+                    taskService.updateStatus(task, status);
+                    System.out.println("The task status has been updated!");
+                }
+            }
+        }
     }
 
     public void removeTask() {
