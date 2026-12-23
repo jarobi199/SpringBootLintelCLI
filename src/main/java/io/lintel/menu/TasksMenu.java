@@ -45,6 +45,7 @@ public class TasksMenu implements IMenu {
             switch (choice) {
                 case 1 -> viewTaskDetail();
                 case 2 -> addTask();
+                case 3 -> editTask();
                 case 4 -> removeTask();
                 case 5 -> updateTaskStatus();
                 case 6 -> recordClearActualCost();
@@ -53,6 +54,10 @@ public class TasksMenu implements IMenu {
             }
         }
         while (choice != 0);
+    }
+
+    public void editTask() {
+        //TODO: ADD CODE HERE
     }
 
     public void recordClearActualCost() {
