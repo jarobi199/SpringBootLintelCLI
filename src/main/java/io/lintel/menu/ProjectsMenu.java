@@ -35,7 +35,7 @@ public class ProjectsMenu implements IMenu {
     }
 
     public void changeProjectStatus() {
-        Project project = projectService.listProjectsAndSelect(null);
+        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
         if (project != null) {
             System.out.println("Select the new project status (PLANNING, IN_PROGRESS, ON_HOLD, COMPLETED):");
             ProjectStatus projectStatus = ProjectStatus.valueOf(InputHandler.getStringInput().toUpperCase());

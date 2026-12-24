@@ -111,8 +111,8 @@ public class TaskService {
         taskRepository.save(task);
     }
 
-    public void addTask(Phase phase, String name, LocalDate startDate, int duration, String notes, CostModel costModel) {
-        Task task = new Task(phase.getId(), null, name, startDate, duration, TaskStatus.NOT_STARTED, costModel, notes);
+    public void addTask(Phase phase, String name, LocalDate startDate, int duration, String notes, CostModel costModel, Vendor vendor) {
+        Task task = new Task(phase.getId(), (vendor != null) ? vendor.getId() : null, name, startDate, duration, TaskStatus.NOT_STARTED, costModel, notes);
         taskRepository.save(task);
     }
 

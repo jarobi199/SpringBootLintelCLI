@@ -94,7 +94,7 @@ public class TasksMenu implements IMenu {
 
     public void recordClearActualCost() {
         BigDecimal amount = BigDecimal.ZERO;
-        Project project = projectService.listProjectsAndSelect(null);
+        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
             if (phase != null) {
@@ -125,6 +125,7 @@ public class TasksMenu implements IMenu {
     }
 
     public void updateTaskStatus() {
+        boolean answer = true;
         Project project = projectService.listProjectsAndSelect(null);
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
@@ -133,15 +134,21 @@ public class TasksMenu implements IMenu {
                 if (task != null) {
                     System.out.println("Please enter the task status (NOT_STARTED, IN_PROGRESS, DONE):");
                     TaskStatus status = TaskStatus.valueOf(InputHandler.getStringInput().toUpperCase());
-                    taskService.updateStatus(task, status);
-                    System.out.println("The task status has been updated!");
+                    if(TaskStatus.DONE.equals(task.getStatus()) && !TaskStatus.DONE.equals(status))  {
+                        System.out.println("Moving a task out of DONE clears the recorded actual cost. Would you like to proceed? (Y/N):");
+                        answer = InputHandler.getBooleanInput();
+                    }
+                    if(answer) {
+                        taskService.updateStatus(task, status);
+                        System.out.println("The task status has been updated!");
+                    }
                 }
             }
         }
     }
 
     public void removeDependency() {
-        Project project = projectService.listProjectsAndSelect(null);
+        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
             if (phase != null) {
@@ -165,16 +172,15 @@ public class TasksMenu implements IMenu {
     }
 
     public void addDependency() {
-        Project project = projectService.listProjectsAndSelect(null);
+        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
             if (phase != null) {
                 Task task = taskService.listTasksAndSelect(phase);
                 if (task != null) {
-                    List<Task> dependents = taskService.getDependents(project, task.getId());
-                    List<Task> tasks = budgetService.tasksOf(project).stream().filter(t -> !dependents.contains(t)).toList();
-                    Task dependsOn = taskService.listTasksAndSelect(tasks);
-                    if (taskService.addDependency(project, task, dependsOn)) {
+                    List<Task> tasks = budgetService.tasksOf(project).stream().filter(t -> !t.getId().equals(task.getId()) && !task.getDependsOn().contains(t.getId())).toList();
+                    Task dependency = taskService.listTasksAndSelect(tasks);
+                    if((dependency != null) && (taskService.addDependency(project, task, dependency))) {
                         System.out.println("Task dependency has been added!");
                     }
                 }
@@ -183,7 +189,7 @@ public class TasksMenu implements IMenu {
     }
 
     public void removeTask() {
-        Project project = projectService.listProjectsAndSelect(null);
+        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
             if (phase != null) {
@@ -228,8 +234,9 @@ public class TasksMenu implements IMenu {
                 System.out.println("Enter the cost model type (FIXED_BID, HOURLY_LABOR, MATERIALS):");
                 CostModelType costModelType = CostModelType.valueOf(InputHandler.getStringInput().toUpperCase());
                 CostModel costModel = CostModelFactory.create(costModelType);
+                Vendor vendor = vendorService.listNonRetiredVendorsAndSelect();
 
-                taskService.addTask(phase, name, startDate, duration, notes, costModel);
+                taskService.addTask(phase, name, startDate, duration, notes, costModel, vendor);
                 System.out.println("The task has been successfully added!");
             }
         }
