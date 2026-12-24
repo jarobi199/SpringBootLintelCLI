@@ -9,10 +9,8 @@ import io.lintel.interfaces.IMenu;
 import io.lintel.model.Phase;
 import io.lintel.model.Project;
 import io.lintel.model.Task;
-import io.lintel.service.BudgetService;
-import io.lintel.service.PhaseService;
-import io.lintel.service.ProjectService;
-import io.lintel.service.TaskService;
+import io.lintel.model.Vendor;
+import io.lintel.service.*;
 import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Component;
 
@@ -27,12 +25,14 @@ public class TasksMenu implements IMenu {
     private final PhaseService phaseService;
     private final TaskService taskService;
     private final BudgetService budgetService;
+    private final VendorService vendorService;
 
-    public TasksMenu(ProjectService projectService, PhaseService phaseService, TaskService taskService, BudgetService budgetService) {
+    public TasksMenu(ProjectService projectService, PhaseService phaseService, TaskService taskService, BudgetService budgetService, VendorService vendorService) {
         this.projectService = projectService;
         this.phaseService = phaseService;
         this.taskService = taskService;
         this.budgetService = budgetService;
+        this.vendorService = vendorService;
     }
 
 
@@ -57,7 +57,37 @@ public class TasksMenu implements IMenu {
     }
 
     public void editTask() {
-        //TODO: ADD CODE HERE
+        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
+        if (project != null) {
+            Phase phase = phaseService.listPhasesAndSelect(project);
+            if (phase != null) {
+                Task task = taskService.listTasksAndSelect(phase);
+                if (task != null) {
+                    System.out.println("Enter the new name of the task:");
+                    String name = InputHandler.getStringInput();
+                    System.out.println("Enter the new start date (yyyy-MM-dd):");
+                    LocalDate startDate = InputHandler.getDateInput();
+                    System.out.println("Enter new the duration of the task in days:");
+                    int duration = InputHandler.getIntegerInput();
+                    System.out.println("Enter new the notes:");
+                    String notes = InputHandler.getStringInput();
+                    System.out.println("Enter the new cost model type (FIXED_BID, HOURLY_LABOR, MATERIALS):");
+                    CostModelType costModelType = CostModelType.valueOf(InputHandler.getStringInput().toUpperCase());
+                    CostModel costModel = CostModelFactory.create(costModelType);
+                    Vendor vendor = vendorService.listNonRetiredVendorsAndSelect();
+                    System.out.println("Would you like to move the task to a new phase?:");
+                    boolean move = InputHandler.getBooleanInput();
+                    if (move) {
+                        Phase newPhase = phaseService.listPhasesAndSelect(project);
+                        if (newPhase != null) {
+                            task.setPhaseId(newPhase.getId());
+                        }
+                    }
+
+                    System.out.println("The task has been successfully edited!");
+                }
+            }
+        }
     }
 
     public void recordClearActualCost() {

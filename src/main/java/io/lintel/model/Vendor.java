@@ -1,11 +1,12 @@
 package io.lintel.model;
 
 import io.lintel.enums.Trade;
+import io.lintel.interfaces.Summarizable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @Document(collection = "vendors")
-public class Vendor {
+public class Vendor implements Summarizable {
     @Id
     private String id;
     private String userId;
@@ -92,6 +93,11 @@ public class Vendor {
 
     public void setRetired(boolean retired) {
         this.retired = retired;
+    }
+
+    @Override
+    public String getLabel() {
+        return name;
     }
 }
 
