@@ -237,7 +237,7 @@ public class TaskService {
         task.setDurationDays(duration);
         task.setNotes(notes);
         task.setCostModel(costModel);
-        if((vendor != null) && (!task.getVendorId().equalsIgnoreCase(vendor.getId()))) {
+        if((vendor != null) && (!vendor.getId().equals(task.getVendorId()))) {
             task.setVendorId(vendor.getId());
         }
 
