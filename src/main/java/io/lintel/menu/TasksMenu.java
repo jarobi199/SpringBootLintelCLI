@@ -166,6 +166,10 @@ public class TasksMenu implements IMenu {
                             }
                         }
                     }
+                    else
+                    {
+                        System.out.println("There are no dependencies available for this task.");
+                    }
                 }
             }
         }
