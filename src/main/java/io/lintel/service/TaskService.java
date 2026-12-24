@@ -106,7 +106,6 @@ public class TaskService {
         return result;
     }
 
-    // moving a task is just a new phaseId — the id and every dependency survive
     public void moveTask(Task task, Phase targetPhase) {
         task.setPhaseId(targetPhase.getId());
         taskRepository.save(task);
@@ -230,5 +229,18 @@ public class TaskService {
         }
 
         taskRepository.save(task);
+    }
+
+    public Task editTask(Task task, String name, LocalDate startDate, int duration, String notes, CostModel costModel, Vendor vendor) {
+        task.setName(name);
+        task.setStartDate(startDate);
+        task.setDurationDays(duration);
+        task.setNotes(notes);
+        task.setCostModel(costModel);
+        if((vendor != null) && (!task.getVendorId().equalsIgnoreCase(vendor.getId()))) {
+            task.setVendorId(vendor.getId());
+        }
+
+       return taskRepository.save(task);
     }
 }

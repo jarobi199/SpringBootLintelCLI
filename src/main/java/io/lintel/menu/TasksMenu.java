@@ -75,12 +75,14 @@ public class TasksMenu implements IMenu {
                     CostModelType costModelType = CostModelType.valueOf(InputHandler.getStringInput().toUpperCase());
                     CostModel costModel = CostModelFactory.create(costModelType);
                     Vendor vendor = vendorService.listNonRetiredVendorsAndSelect();
+                    task = taskService.editTask(task, name, startDate, duration, notes, costModel, vendor);
+
                     System.out.println("Would you like to move the task to a new phase?:");
                     boolean move = InputHandler.getBooleanInput();
                     if (move) {
                         Phase newPhase = phaseService.listPhasesAndSelect(project);
                         if (newPhase != null) {
-                            task.setPhaseId(newPhase.getId());
+                            taskService.moveTask(task, newPhase);
                         }
                     }
 
