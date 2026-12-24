@@ -181,7 +181,7 @@ public class TaskService {
 
         List<Task> dependencies = getDependents(project, task.getId());
         if (!dependencies.isEmpty()) {
-            System.out.println("| DEPENDENCIES|");
+            System.out.println("| DEPENDENTS |");
             displayTasks(dependencies);
         }
     }
