@@ -9,5 +9,5 @@ import java.util.List;
 @Repository
 public interface VendorRepository extends MongoRepository<Vendor, String> {
     List<Vendor> findByUserId(String userId);
-    List<Vendor> findByUserIdAndRetiredFalse(String userId);
+    List<Vendor> findByUserIdAndRetired(String userId, boolean retired);
 }
