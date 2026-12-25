@@ -224,7 +224,7 @@ public class TaskService {
 
     public void recordClearActualCost(Task task, int choice, BigDecimal amount) {
         switch (choice) {
-            case 1 -> task.setActualCost(amount);
+            case 1 -> task.recordActualCost(amount);
             case 2 -> task.setActualCost(null);
         }
 

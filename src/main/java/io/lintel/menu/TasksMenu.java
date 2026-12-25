@@ -93,8 +93,10 @@ public class TasksMenu implements IMenu {
     }
 
     public void recordClearActualCost() {
+        String action = "";
         BigDecimal amount = BigDecimal.ZERO;
         Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
+
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
             if (phase != null) {
@@ -106,19 +108,16 @@ public class TasksMenu implements IMenu {
                     int choice = InputHandler.getIntegerInput();
 
                     if(choice == 1) {
-                        if(!TaskStatus.DONE.equals(task.getStatus())) {
-                            System.out.println("This task must be marked as DONE first in order to clear or record an actual cost!");
-                        }
-                        else
-                        {
-                            System.out.println("Please enter the amount for the actual cost:");
-                            amount = InputHandler.getBigDecimalInput();
-                            taskService.recordClearActualCost(task, choice, amount);
-                        }
+                        System.out.println("Please enter the amount for the actual cost:");
+                        amount = InputHandler.getBigDecimalInput();
+                        action = "recorded";
                     }
                     else if(choice == 2) {
-                        taskService.recordClearActualCost(task, choice, amount);
+                        action = "cleared";
                     }
+
+                    taskService.recordClearActualCost(task, choice, amount);
+                    System.out.println("The cost has been successfully " + action + "!");
                 }
             }
         }
