@@ -222,13 +222,23 @@ public class TaskService {
         taskRepository.save(task);
     }
 
-    public void recordClearActualCost(Task task, int choice, BigDecimal amount) {
-        switch (choice) {
-            case 1 -> task.recordActualCost(amount);
-            case 2 -> task.setActualCost(null);
+    public boolean recordClearActualCost(Task task, int choice, BigDecimal amount) {
+        boolean result = false;
+
+        try {
+            switch (choice) {
+                case 1 -> task.recordActualCost(amount);
+                case 2 -> task.setActualCost(null);
+                default -> throw new RuleViolationException("Please select 1 to record or 2 to clear.");
+            }
+            taskRepository.save(task);
+            result = true;
+        }
+        catch (RuleViolationException e) {
+            System.out.println(e.getMessage());
         }
 
-        taskRepository.save(task);
+        return result;
     }
 
     public Task editTask(Task task, String name, LocalDate startDate, int duration, String notes, CostModel costModel, Vendor vendor) {

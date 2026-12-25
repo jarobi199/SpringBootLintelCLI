@@ -93,8 +93,6 @@ public class TasksMenu implements IMenu {
     }
 
     public void recordClearActualCost() {
-        String action = "";
-        BigDecimal amount = BigDecimal.ZERO;
         Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
 
         if (project != null) {
@@ -107,17 +105,24 @@ public class TasksMenu implements IMenu {
                     System.out.println("[2] Clear");
                     int choice = InputHandler.getIntegerInput();
 
-                    if(choice == 1) {
-                        System.out.println("Please enter the amount for the actual cost:");
-                        amount = InputHandler.getBigDecimalInput();
-                        action = "recorded";
-                    }
-                    else if(choice == 2) {
-                        action = "cleared";
+                    BigDecimal amount = BigDecimal.ZERO;
+                    boolean proceed = true;
+
+                    if (choice == 1) {
+                        if (TaskStatus.DONE.equals(task.getStatus())) {
+                            System.out.println("Please enter the amount for the actual cost:");
+                            amount = InputHandler.getBigDecimalInput();
+                        }
+                        else
+                        {
+                            System.out.println("Mark the task DONE before recording its actual cost.");
+                            proceed = false;
+                        }
                     }
 
-                    taskService.recordClearActualCost(task, choice, amount);
-                    System.out.println("The cost has been successfully " + action + "!");
+                    if (proceed && taskService.recordClearActualCost(task, choice, amount)) {
+                        System.out.println("The cost has been successfully " + (choice == 1 ? "recorded" : "cleared") + "!");
+                    }
                 }
             }
         }
@@ -125,7 +130,7 @@ public class TasksMenu implements IMenu {
 
     public void updateTaskStatus() {
         boolean answer = true;
-        Project project = projectService.listProjectsAndSelect(null);
+        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
             if (phase != null) {
