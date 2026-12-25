@@ -2,6 +2,7 @@ package io.lintel.menu;
 
 import io.lintel.enums.Trade;
 import io.lintel.interfaces.IMenu;
+import io.lintel.model.Vendor;
 import io.lintel.service.*;
 import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Component;
@@ -24,10 +25,18 @@ public class VendorsMenu implements IMenu {
             switch (choice) {
                 case 1 -> listVendors();
                 case 2 -> addVendor();
+                case 3 -> viewVendorDetail();
 
             }
         }
         while (choice != 0);
+    }
+
+    private void viewVendorDetail() {
+        Vendor vendor = vendorService.listAllVendorsAndSelect();
+        if (vendor != null) {
+            vendorService.viewVendorDetail(vendor);
+        }
     }
 
     public void listVendors() {
