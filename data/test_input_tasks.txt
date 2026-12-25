@@ -1,0 +1,493 @@
+# =====================================================================
+# Lintel test input: Tasks menu
+#
+# HOW TO USE
+#   1. DEBUG = true in InputHandler, DEBUG_FILE pointing at this file.
+#   2. Clean slate: dstucky/password exists, owns no projects, and has
+#      NO vendors (the Vendors menu is not built yet). With no vendors,
+#      the vendor step prints "There are no vendors listed." and reads
+#      no input, so it does not change the input order below.
+#   3. Expected results assume the remaining review fixes:
+#        - Update task status leaves COMPLETED projects out of the list
+#        - Recording a cost on a task that is not DONE prints the rule
+#          message instead of throwing
+#      Tests that depend on a fix say so.
+#   4. The run deletes everything it creates. If it aborts, delete the
+#      leftover projects from the Projects menu and check the phases and
+#      tasks collections for leftovers.
+#
+# Data built by this file (selection numbers in brackets)
+#   Projects (all):  [1] Deck Rebuild  [2] Kitchen Remodel
+#   Kitchen phases:  [1] Demolition [2] Cabinets [3] Finishes [4] Punch List (stays empty)
+#   Deck phase:      [1] Decking
+# =====================================================================
+
+# --- TEST 0: Login
+dstucky
+password
+
+# --- TEST 1: Setup, two projects
+1
+2
+Kitchen Remodel
+Full gut renovation of the main kitchen
+2
+Deck Rebuild
+Replace the rear deck
+0
+
+# --- TEST 2: Setup, phases (Phases menu)
+2
+2
+2
+Demolition
+2500
+Remove cabinets and flooring
+2
+2
+Cabinets
+9000
+Install cabinets
+2
+2
+Finishes
+4500
+Countertops and paint
+2
+2
+Punch List
+500
+Final touch ups
+2
+1
+Decking
+3500
+Replace deck boards
+0
+
+# --- TEST 3: Main menu -> Tasks
+3
+
+# --- TEST 4: Add tasks
+# EXPECT: "The task has been successfully added!" after each
+# Remove cabinets, FIXED_BID 1200.00, estimate $1,200.00
+2
+2
+1
+Remove cabinets
+2026-09-01
+3
+Take out all upper and lower cabinets
+FIXED_BID
+1200
+# Haul debris, lowercase cost model, bad date first
+# EXPECT: "Invalid date. Please use format yyyy-MM-dd:" then accepts 2026-09-04
+# HOURLY_LABOR 50.00/h x 8 h, estimate $400.00
+2
+2
+1
+Haul debris
+2026-13-45
+2026-09-04
+1
+Dumpster pickup
+hourly_labor
+50
+8
+# Install cabinets, non-numeric duration first
+# EXPECT: "Invalid input. Please enter a whole number:" then accepts 4
+# MATERIALS 12 linear ft x $300.00 + 10% waste, estimate $3,960.00
+2
+2
+2
+Install cabinets
+2026-09-05
+abc
+4
+Uppers and lowers
+MATERIALS
+12
+linear ft
+300
+10
+# Install countertops, FIXED_BID 2800.00
+2
+2
+2
+Install countertops
+2026-09-10
+2
+Quartz countertops
+FIXED_BID
+2800
+# Install decking on Deck Rebuild, MATERIALS 200 sq ft x $14.00 + 10% waste, estimate $3,080.00
+2
+1
+1
+Install decking
+2026-08-10
+4
+Composite boards
+MATERIALS
+200
+sq ft
+14
+10
+
+# --- TEST 5: Add task, cancel at project and at phase
+# EXPECT: both return silently
+2
+0
+2
+2
+0
+
+# --- TEST 6: View task detail (Kitchen > Cabinets > Install cabinets)
+# EXPECT: end date 2026-09-08, duration 4, status NOT_STARTED, vendor N/A,
+#         cost "12 linear ft × $300.00 + 10% waste",
+#         estimated $3,960.00, actual $0.00, projected $3,960.00, no dependency tables
+1
+2
+2
+1
+
+# --- TEST 7: View task detail, cancel at each level and an empty phase
+# EXPECT: Punch List prints "There are no tasks in this phase for this project." and returns
+1
+0
+1
+2
+0
+1
+2
+2
+0
+1
+2
+4
+
+# --- TEST 8: Edit task, no move (Kitchen > Demolition > Remove cabinets)
+# EXPECT: "The task has been successfully edited!"
+3
+2
+1
+1
+Remove cabinets and flooring
+2026-09-01
+4
+Cabinets and flooring
+FIXED_BID
+1300
+N
+
+# --- TEST 9: Edit task and move it (Cabinets > Install countertops -> Finishes [3])
+# EXPECT: the task now lives in Finishes
+3
+2
+2
+2
+Install countertops
+2026-09-10
+2
+Quartz countertops
+FIXED_BID
+2800
+Y
+3
+
+# --- TEST 10: Edit task, cancel
+3
+0
+
+# --- TEST 11: Verify the move (Kitchen > Finishes > Install countertops)
+# EXPECT: detail shows FIXED_BID $2,800.00; Cabinets now holds only Install cabinets
+1
+2
+3
+1
+
+# --- TEST 12: Add dependencies
+# Install cabinets depends on Remove cabinets and flooring
+# EXPECT: chooser lists [1] Remove cabinets and flooring [2] Haul debris [3] Install countertops
+# EXPECT: "Task dependency has been added!"
+7
+2
+2
+1
+1
+# Install cabinets depends on Haul debris (Remove is now excluded: [1] Haul debris [2] Install countertops)
+7
+2
+2
+1
+1
+# Install countertops depends on Install cabinets
+# EXPECT chooser: [1] Remove cabinets and flooring [2] Haul debris [3] Install cabinets
+7
+2
+3
+1
+3
+
+# --- TEST 13: Add dependency rejected, direct cycle
+# Remove cabinets would depend on Install cabinets, which already depends on it
+# EXPECT chooser: [1] Haul debris [2] Install cabinets [3] Install countertops
+# EXPECT: "That dependency would create a circular dependency."
+7
+2
+1
+1
+2
+
+# --- TEST 14: Add dependency rejected, longer cycle
+# Remove cabinets would depend on Install countertops (-> Install cabinets -> Remove cabinets)
+# EXPECT: "That dependency would create a circular dependency."
+7
+2
+1
+1
+3
+
+# --- TEST 15: Add dependency, cancel at the chooser
+# EXPECT: returns silently, no crash
+7
+2
+2
+1
+0
+
+# --- TEST 16: View a task with dependencies (Install cabinets)
+# EXPECT: DEPENDS ON table: Remove cabinets and flooring, Haul debris
+# EXPECT: second table lists Install countertops (the task that depends on it)
+1
+2
+2
+1
+
+# --- TEST 17: Remove dependency, answer N, then Y
+# Install cabinets depends on [1] Remove cabinets and flooring [2] Haul debris
+# EXPECT: N changes nothing; Y prints "The dependency has been removed!"
+8
+2
+2
+1
+2
+N
+8
+2
+2
+1
+2
+Y
+
+# --- TEST 18: Remove dependency on a task that has none, and cancel at the chooser
+# EXPECT: no-dependency task prints a message and returns (after fix)
+8
+2
+1
+1
+8
+2
+2
+1
+0
+
+# --- TEST 19: Remove task blocked by a dependent
+# EXPECT: after Y, "Other tasks depend on this task: Install countertops"
+4
+2
+2
+1
+Y
+
+# --- TEST 20: Remove task, answer N, then Y (Haul debris is [2] in Demolition)
+# EXPECT: "The task has been successfully removed!" only after Y
+4
+2
+1
+2
+N
+4
+2
+1
+2
+Y
+
+# --- TEST 21: Verify the removal, Demolition now has one task
+# EXPECT: "Invalid selection..." for 2, then cancel
+1
+2
+1
+2
+0
+
+# --- TEST 22: Update status
+# EXPECT: "The task status has been updated!"
+5
+2
+2
+1
+IN_PROGRESS
+
+# --- TEST 23: Record actual cost on a task that is not DONE
+# EXPECT: "Mark the task DONE before recording its actual cost." and no amount prompt
+# NOTE: the service does not catch this RuleViolationException yet, so it currently crashes
+6
+2
+2
+1
+1
+
+# --- TEST 24: Mark DONE (lowercase), record 4100.50, view
+# EXPECT: view shows actual $4,100.50 and projected $4,100.50
+5
+2
+2
+1
+done
+6
+2
+2
+1
+1
+4100.50
+1
+2
+2
+1
+
+# --- TEST 25: Clear the actual cost, view
+# EXPECT: actual $0.00, projected falls back to the estimate $3,960.00
+6
+2
+2
+1
+2
+1
+2
+2
+1
+
+# --- TEST 26: Record an actual cost of zero, view, then clear
+# EXPECT: zero is allowed; projected $0.00 while recorded
+6
+2
+2
+1
+1
+0
+1
+2
+2
+1
+6
+2
+2
+1
+2
+
+# --- TEST 26b: Move a task out of DONE (Install cabinets is DONE with no cost)
+# Record 4100.50, then try IN_PROGRESS and answer N, then Y
+# EXPECT after N: status stays DONE, actual cost $4,100.50
+# EXPECT after Y: "The task status has been updated!", status IN_PROGRESS, actual $0.00, projected $3,960.00
+6
+2
+2
+1
+1
+4100.50
+5
+2
+2
+1
+IN_PROGRESS
+N
+1
+2
+2
+1
+5
+2
+2
+1
+IN_PROGRESS
+Y
+1
+2
+2
+1
+
+# --- TEST 27: Record/clear, cancel at task selection
+6
+2
+2
+0
+
+# --- TEST 28: Finish Deck Rebuild's task, then complete the project (Projects menu)
+# EXPECT: "The project status has been changed!"
+5
+1
+1
+1
+DONE
+0
+1
+5
+1
+COMPLETED
+0
+3
+
+# --- TEST 29: COMPLETED project is left out of the task actions
+# EXPECT each list shows only [1] Kitchen Remodel (no Deck Rebuild); cancel at the project list
+# (Add, Edit, Remove already did this; the others need the fix)
+2
+0
+3
+0
+4
+0
+5
+0
+6
+0
+7
+0
+8
+0
+
+# --- TEST 30: View task detail still works on a COMPLETED project
+# EXPECT: Deck Rebuild > Decking > Install decking, status DONE,
+#         cost "200 sq ft × $14.00 + 10% waste", estimated $3,080.00
+1
+1
+1
+1
+
+# --- TEST 31: Back to main, delete both projects (cascades phases and tasks)
+# EXPECT: "No projects found." at the end
+0
+1
+6
+1
+Y
+6
+1
+Y
+1
+1
+
+# --- TEST 32: Back to main, then Exit
+0
+0
+
+# =====================================================================
+# OPTIONAL TESTS (commented out; paste in before TEST 28)
+# =====================================================================
+# Duration of zero on Add task (spec says 1 or more):
+#   2 / 2 / 1 / Zero day / 2026-09-01 / 0 ...   EXPECT: rejected or re-prompted
+# Vendors (seed one non-retired vendor and one retired vendor in Mongo first):
+#   Add task: the vendor list shows only the non-retired vendor; 0 means no vendor
+#   Edit task on a task with NO vendor, then choosing a vendor
+#     EXPECT: vendor is set, no NullPointerException (editTask calls getVendorId().equalsIgnoreCase)
+#   Edit task, cancel the vendor list: the current vendor is kept
