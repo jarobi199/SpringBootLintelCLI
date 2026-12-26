@@ -14,6 +14,7 @@ import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -33,7 +34,8 @@ public class VendorService {
 
     public Vendor listAllVendorsAndSelect() {
         Vendor vendor = null;
-        List<Vendor> vendors = vendorRepository.findByUserId(SessionContext.getUser().getId());
+        List<Vendor> vendors = vendorRepository.findByUserId(SessionContext.getUser().getId())
+                .stream().sorted(Comparator.comparing(Vendor::getName)).toList();;
 
         if(!vendors.isEmpty()) {
             vendor = InputHandler.selectFromList(vendors,  "Please select a vendor:");
@@ -48,7 +50,8 @@ public class VendorService {
 
     public Vendor listNonRetiredVendorsAndSelect() {
         Vendor vendor = null;
-        List<Vendor> vendors = vendorRepository.findByUserIdAndRetired(SessionContext.getUser().getId(), false);
+        List<Vendor> vendors = vendorRepository.findByUserIdAndRetired(SessionContext.getUser().getId(), false)
+                .stream().sorted(Comparator.comparing(Vendor::getName)).toList();
 
         if(!vendors.isEmpty()) {
             vendor = InputHandler.selectFromList(vendors,  "Please select a vendor:");
@@ -69,35 +72,26 @@ public class VendorService {
     public void listVendors(int choice, String value, boolean includeRetired) {
         List<Vendor> vendors = new ArrayList<>();
 
-        try {
-            if(includeRetired) {
-                vendors = vendorRepository.findByUserId(SessionContext.getUser().getId());
-            }
-            else
-            {
-                vendors = vendorRepository.findByUserIdAndRetired(SessionContext.getUser().getId(), false);
-            }
-
-            if(choice == 2) {
-                vendors = vendorRepository.findByUserIdAndRetired(SessionContext.getUser().getId(), includeRetired)
-                        .stream().filter(v -> v.getTrade().equals(Trade.valueOf(value.toUpperCase()))).toList();
-            }
-            else if ((choice < 1) || (choice > 2)) {
-                throw new IllegalArgumentException("Invalid choice: " + choice);
-            }
-
-
-            if(!vendors.isEmpty()) {
-                System.out.println("| LIST OF VENDORS |");
-                displayVendors(vendors);
-            }
-            else
-            {
-                System.out.println("There are no vendors listed.");
-            }
+        if (includeRetired) {
+            vendors = vendorRepository.findByUserId(SessionContext.getUser().getId());
         }
-        catch (IllegalArgumentException e) {
-            throw new RuntimeException(e);
+        else
+        {
+            vendors = vendorRepository.findByUserIdAndRetired(SessionContext.getUser().getId(), false);
+        }
+
+        if (choice == 2) {
+            vendors = vendorRepository.findByUserIdAndRetired(SessionContext.getUser().getId(), includeRetired)
+                    .stream().filter(v -> v.getTrade().equals(Trade.valueOf(value.toUpperCase()))).toList();
+        }
+
+        if (!vendors.isEmpty()) {
+            System.out.println("| LIST OF VENDORS |");
+            displayVendors(vendors.stream().sorted(Comparator.comparing(Vendor::getName)).toList());
+        }
+        else
+        {
+            System.out.println("There are no vendors listed.");
         }
     }
 
