@@ -102,9 +102,6 @@ public class VendorService {
     }
 
     public void viewVendorDetail(Vendor vendor) {
-        Phase phase = null;
-        Project project = null;
-
         System.out.println("| VENDOR DETAILS |");
         displayVendors(List.of(vendor));
         System.out.println();
@@ -120,14 +117,18 @@ public class VendorService {
                             "[*blue, bold]PROJECTED COST[/]"
                     );
             for(Task task : tasks) {
-                phase = phaseRepository.findById(task.getPhaseId()).orElse(null);
+                Project project = null;
+                Phase phase = phaseRepository.findById(task.getPhaseId()).orElse(null);
                 if(phase != null) {
                     project = projectRepository.findById(phase.getProjectId()).orElse(null);
                 }
                 tasksTable.row((project != null ? project.getName() : "N/A"),   (phase != null ? phase.getName() : "N/A"), task.getName(), InputHandler.formatAsMoney(task.getProjectedCost().doubleValue()));
             }
-
             tasksTable.render();
+        }
+        else
+        {
+            System.out.println("This vendor is not assigned to any tasks.");
         }
     }
 

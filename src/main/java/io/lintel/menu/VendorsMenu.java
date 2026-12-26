@@ -39,7 +39,7 @@ public class VendorsMenu implements IMenu {
             System.out.println("Enter the vendor's new name:");
             String name = InputHandler.getStringInput();
             System.out.println("Enter the vendor's new trade ( ELECTRICAL, PLUMBING, CARPENTRY, FLOORING, PAINTING, HVAC, ROOFING,\n" +
-                    "    MASONRY, GENERAL_CONTRACTOR, OTHER:");
+                    "    MASONRY, GENERAL_CONTRACTOR, OTHER):");
             Trade trade = Trade.valueOf(InputHandler.getStringInput().toUpperCase());
             System.out.println("Enter the vendor's new phone number:");
             String phone = InputHandler.getStringInput();
@@ -54,16 +54,15 @@ public class VendorsMenu implements IMenu {
     }
 
     public void retireVendor() {
-        Vendor vendor = vendorService.listAllVendorsAndSelect();
+        Vendor vendor = vendorService.listNonRetiredVendorsAndSelect();
         if (vendor != null) {
-            System.out.println("Are you sure you want to retire this vendor (Y/N):?");
+            System.out.println("Are you sure you want to retire this vendor? (Y/N):");
             boolean answer = InputHandler.getBooleanInput();
             if (answer) {
                 vendorService.retireVendor(vendor);
                 System.out.println("The vendor has been successfully retired!");
             }
         }
-
     }
 
     public void viewVendorDetail() {

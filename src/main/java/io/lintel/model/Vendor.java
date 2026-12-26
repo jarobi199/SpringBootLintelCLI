@@ -97,7 +97,7 @@ public class Vendor implements Summarizable {
 
     @Override
     public String getLabel() {
-        return name;
+        return name + (retired ? " (RETIRED)" : "");
     }
 }
 
