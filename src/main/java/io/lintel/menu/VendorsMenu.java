@@ -26,7 +26,6 @@ public class VendorsMenu implements IMenu {
                 case 1 -> listVendors();
                 case 2 -> addVendor();
                 case 3 -> viewVendorDetail();
-
             }
         }
         while (choice != 0);

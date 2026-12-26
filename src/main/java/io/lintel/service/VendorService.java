@@ -125,7 +125,7 @@ public class VendorService {
                 if(phase != null) {
                     project = projectRepository.findById(phase.getProjectId()).orElse(null);
                 }
-                tasksTable.row((project != null ? project.getName() : "N/A"),   (phase != null ? phase.getName() : "N/A"), task.getName());
+                tasksTable.row((project != null ? project.getName() : "N/A"),   (phase != null ? phase.getName() : "N/A"), task.getName(), InputHandler.formatAsMoney(task.getProjectedCost().doubleValue()));
             }
 
             tasksTable.render();
