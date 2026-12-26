@@ -99,7 +99,6 @@ public class VendorService {
         catch (IllegalArgumentException e) {
             throw new RuntimeException(e);
         }
-
     }
 
     public void viewVendorDetail(Vendor vendor) {
@@ -144,5 +143,20 @@ public class VendorService {
                 );
         vendors.forEach(vendor -> vendorTable.row(vendor.getName(), vendor.getTrade().name(), vendor.getPhone(), vendor.getEmail(), vendor.getNotes(), String.valueOf(vendor.isRetired())));
         vendorTable.render();
+    }
+
+    public void retireVendor(Vendor vendor) {
+        vendor.setRetired(true);
+        vendorRepository.save(vendor);
+    }
+
+    public void editVendor(Vendor vendor, String name, Trade trade, String phone, String email, String notes) {
+        vendor.setName(name);
+        vendor.setTrade(trade);
+        vendor.setPhone(phone);
+        vendor.setEmail(email);
+        vendor.setNotes(notes);
+
+        vendorRepository.save(vendor);
     }
 }

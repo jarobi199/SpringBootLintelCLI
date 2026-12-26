@@ -26,12 +26,47 @@ public class VendorsMenu implements IMenu {
                 case 1 -> listVendors();
                 case 2 -> addVendor();
                 case 3 -> viewVendorDetail();
+                case 4 -> editVendor();
+                case 5 -> retireVendor();
             }
         }
         while (choice != 0);
     }
 
-    private void viewVendorDetail() {
+    public void editVendor() {
+        Vendor vendor = vendorService.listAllVendorsAndSelect();
+        if (vendor != null) {
+            System.out.println("Enter the vendor's new name:");
+            String name = InputHandler.getStringInput();
+            System.out.println("Enter the vendor's new trade ( ELECTRICAL, PLUMBING, CARPENTRY, FLOORING, PAINTING, HVAC, ROOFING,\n" +
+                    "    MASONRY, GENERAL_CONTRACTOR, OTHER:");
+            Trade trade = Trade.valueOf(InputHandler.getStringInput().toUpperCase());
+            System.out.println("Enter the vendor's new phone number:");
+            String phone = InputHandler.getStringInput();
+            System.out.println("Enter the vendor's new email address:");
+            String email = InputHandler.getStringInput();
+            System.out.println("Enter any new optional notes");
+            String notes = InputHandler.getStringInput();
+
+            vendorService.editVendor(vendor, name, trade, phone, email, notes);
+            System.out.println("The vendor has been edited successfully!");
+        }
+    }
+
+    public void retireVendor() {
+        Vendor vendor = vendorService.listAllVendorsAndSelect();
+        if (vendor != null) {
+            System.out.println("Are you sure you want to retire this vendor (Y/N):?");
+            boolean answer = InputHandler.getBooleanInput();
+            if (answer) {
+                vendorService.retireVendor(vendor);
+                System.out.println("The vendor has been successfully retired!");
+            }
+        }
+
+    }
+
+    public void viewVendorDetail() {
         Vendor vendor = vendorService.listAllVendorsAndSelect();
         if (vendor != null) {
             vendorService.viewVendorDetail(vendor);
