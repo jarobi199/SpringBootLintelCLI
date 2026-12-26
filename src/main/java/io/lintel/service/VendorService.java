@@ -35,7 +35,7 @@ public class VendorService {
     public Vendor listAllVendorsAndSelect() {
         Vendor vendor = null;
         List<Vendor> vendors = vendorRepository.findByUserId(SessionContext.getUser().getId())
-                .stream().sorted(Comparator.comparing(Vendor::getName)).toList();;
+                .stream().sorted(Comparator.comparing(Vendor::getName, String.CASE_INSENSITIVE_ORDER)).toList();
 
         if(!vendors.isEmpty()) {
             vendor = InputHandler.selectFromList(vendors,  "Please select a vendor:");
@@ -51,7 +51,7 @@ public class VendorService {
     public Vendor listNonRetiredVendorsAndSelect() {
         Vendor vendor = null;
         List<Vendor> vendors = vendorRepository.findByUserIdAndRetired(SessionContext.getUser().getId(), false)
-                .stream().sorted(Comparator.comparing(Vendor::getName)).toList();
+                .stream().sorted(Comparator.comparing(Vendor::getName, String.CASE_INSENSITIVE_ORDER)).toList();;
 
         if(!vendors.isEmpty()) {
             vendor = InputHandler.selectFromList(vendors,  "Please select a vendor:");
@@ -86,7 +86,7 @@ public class VendorService {
 
         if (!vendors.isEmpty()) {
             System.out.println("| LIST OF VENDORS |");
-            displayVendors(vendors.stream().sorted(Comparator.comparing(Vendor::getName)).toList());
+            displayVendors(vendors.stream().sorted(Comparator.comparing(Vendor::getName, String.CASE_INSENSITIVE_ORDER)).toList());
         }
         else
         {
