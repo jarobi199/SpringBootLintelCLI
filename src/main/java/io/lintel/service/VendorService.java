@@ -81,8 +81,7 @@ public class VendorService {
         }
 
         if (choice == 2) {
-            vendors = vendorRepository.findByUserIdAndRetired(SessionContext.getUser().getId(), includeRetired)
-                    .stream().filter(v -> v.getTrade().equals(Trade.valueOf(value.toUpperCase()))).toList();
+            vendors = vendors.stream().filter(v -> v.getTrade().equals(Trade.valueOf(value.toUpperCase()))).toList();
         }
 
         if (!vendors.isEmpty()) {
