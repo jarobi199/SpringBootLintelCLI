@@ -1,0 +1,296 @@
+# =====================================================================
+# Lintel test input: Alerts menu
+#
+# HOW TO USE
+#   1. DEBUG = true in InputHandler, DEBUG_FILE pointing at this file.
+#   2. Clean slate: dstucky/password exists, owns no projects, and has NO
+#      vendors (with vendors, Add task asks for one and the input shifts).
+#      Clear leftovers with db.vendors.deleteMany({}).
+#   3. MainMenu must map case 6 to the alerts menu (it is not wired yet).
+#   4. Dates are fixed so the run is repeatable: 2030 dates are always in
+#      the future, 2020 dates are always overdue. Only the "N days overdue"
+#      number changes from day to day.
+#
+# Data built by this file
+#   Projects (sorted): [1] Attic Insulation  [2] Deck Rebuild  [3] Garage Conversion
+#                      [4] Kitchen Remodel   [5] Patio Cover
+#   Statuses at alert time: Attic PLANNING (no phases), Deck IN_PROGRESS,
+#                      Garage ON_HOLD, Kitchen PLANNING, Patio COMPLETED
+#   Kitchen: phase Demolition (budget 1000) > Remove cabinets 1500, 2030-06-01, 3 days
+#            phase Cabinets   (budget 5000) > Install cabinets 3000, 2030-06-02, 4 days, depends on Remove cabinets
+#                                             Order cabinets 200, 2020-01-06, 5 days, depends on Measure kitchen
+#                                             Measure kitchen 100, 2020-01-02, 1 day, DONE
+#   Deck:    phase Decking (budget 5000) > Install decking 4000, 2020-02-03, 2 days
+#   Garage:  phase Framing (budget 100)  > Frame walls 900, 2020-03-02, 1 day  (would alert, but ON_HOLD)
+#   Patio:   phase Slab (budget 100)     > Pour slab 900, 2020-04-01, 1 day, DONE (would alert, but COMPLETED)
+#
+# Alerts expected for the active projects:
+#   Phase over budget:  Kitchen Remodel > Demolition (1500 against 1000)
+#   Dependency order:   Kitchen Remodel > Install cabinets (starts 2030-06-02, dependency ends 2030-06-03)
+#   Overdue:            Kitchen Remodel > Order cabinets (due 2020-01-10)
+#                       Deck Rebuild > Install decking (due 2020-02-04)
+# No alert: Measure kitchen (DONE and overdue), Order cabinets' dependency (ends before it starts),
+#           Cabinets phase (3300 against 5000), Garage and Patio (not active), Attic (nothing in it)
+# =====================================================================
+
+# --- TEST 0: Login
+dstucky
+password
+
+# --- TEST 1: Setup, five projects
+1
+2
+Attic Insulation
+Blow in new insulation
+2
+Deck Rebuild
+Replace the rear deck
+2
+Garage Conversion
+Convert the two-car garage into a home office
+2
+Kitchen Remodel
+Full gut renovation of the main kitchen
+2
+Patio Cover
+Build a covered patio
+0
+
+# --- TEST 2: Setup, phases (project numbers match the sorted list above)
+2
+2
+4
+Demolition
+1000
+Remove cabinets and flooring
+2
+4
+Cabinets
+5000
+Install new cabinets
+2
+2
+Decking
+5000
+Replace deck boards
+2
+3
+Framing
+100
+Frame interior walls
+2
+5
+Slab
+100
+Pour the slab
+0
+
+# --- TEST 3: Setup, tasks (no vendors exist, so there is no vendor prompt)
+3
+# Kitchen > Demolition > Remove cabinets
+2
+4
+1
+Remove cabinets
+2030-06-01
+3
+Take out all cabinets
+FIXED_BID
+1500
+# Kitchen > Cabinets > Install cabinets
+2
+4
+2
+Install cabinets
+2030-06-02
+4
+Uppers and lowers
+FIXED_BID
+3000
+# Kitchen > Cabinets > Order cabinets
+2
+4
+2
+Order cabinets
+2020-01-06
+5
+Place the order
+FIXED_BID
+200
+# Kitchen > Cabinets > Measure kitchen
+2
+4
+2
+Measure kitchen
+2020-01-02
+1
+Site measurements
+FIXED_BID
+100
+# Deck > Decking > Install decking
+2
+2
+1
+Install decking
+2020-02-03
+2
+Composite boards
+FIXED_BID
+4000
+# Garage > Framing > Frame walls
+2
+3
+1
+Frame walls
+2020-03-02
+1
+Interior walls
+FIXED_BID
+900
+# Patio > Slab > Pour slab
+2
+5
+1
+Pour slab
+2020-04-01
+1
+Concrete
+FIXED_BID
+900
+
+# --- TEST 4: Setup, mark Measure kitchen and Pour slab DONE
+# Measure kitchen is the third task in Kitchen > Cabinets
+5
+4
+2
+3
+DONE
+5
+5
+1
+1
+DONE
+
+# --- TEST 5: Setup, dependencies
+# Install cabinets depends on Remove cabinets (chooser: [1] Remove cabinets [2] Order cabinets [3] Measure kitchen)
+7
+4
+2
+1
+1
+# Order cabinets depends on Measure kitchen (chooser: [1] Remove cabinets [2] Install cabinets [3] Measure kitchen)
+7
+4
+2
+2
+3
+0
+
+# --- TEST 6: Setup, project statuses (Projects menu)
+# Deck IN_PROGRESS, Garage ON_HOLD, Patio COMPLETED (its only task is DONE)
+1
+5
+2
+IN_PROGRESS
+5
+3
+ON_HOLD
+5
+5
+COMPLETED
+0
+
+# --- TEST 7: Main menu -> Alerts, view all alerts
+# EXPECT: four rows, grouped by alert type (Phase Over Budget, Dependency Order, Overdue Task), then by project name
+#   Kitchen Remodel | Phase Over Budget | Demolition | Projected $1,500.00 exceeds budget $1,000.00 by $500.00
+#   Kitchen Remodel | Dependency Order  | Install cabinets | Starts 2030-06-02 but depends on Remove cabinets, which ends 2030-06-03
+#   Deck Rebuild    | Overdue Task      | Install decking | Was due 2020-02-04 (N days overdue)
+#   Kitchen Remodel | Overdue Task      | Order cabinets | Was due 2020-01-10 (N days overdue)
+# EXPECT: nothing for Garage Conversion (ON_HOLD) or Patio Cover (COMPLETED)
+6
+1
+
+# --- TEST 8: Filter by alert type
+# EXPECT: one row each for phase over budget and dependency order; two overdue rows, Deck Rebuild before Kitchen Remodel
+2
+3
+4
+
+# --- TEST 9: Check a single project
+# EXPECT list: [1] Attic Insulation [2] Deck Rebuild [3] Kitchen Remodel (no Garage, no Patio)
+# Kitchen: three rows. Deck: one overdue row. Attic: "No alerts found."
+5
+3
+5
+2
+5
+1
+
+# --- TEST 10: Check a single project, cancel; unknown option
+# EXPECT: cancel returns silently; 9 reprints the menu
+5
+0
+9
+
+# --- TEST 11: Alerts clear when the data is fixed
+# Back to Tasks: lower Remove cabinets to 900 (clears the phase alert), mark Order cabinets DONE (clears the overdue alert)
+0
+3
+3
+4
+1
+1
+Remove cabinets
+2030-06-01
+3
+Take out all cabinets
+FIXED_BID
+900
+N
+5
+4
+2
+2
+DONE
+0
+6
+1
+# EXPECT: two rows left, Install cabinets (dependency order) and Install decking (overdue)
+2
+# EXPECT: "No alerts found."
+0
+
+# --- TEST 12: Cleanup, delete all five projects (cascades phases and tasks)
+# EXPECT: "No projects found." at the end
+1
+6
+1
+Y
+6
+1
+Y
+6
+1
+Y
+6
+1
+Y
+6
+1
+Y
+1
+1
+0
+
+# --- TEST 13: Exit
+0
+
+# =====================================================================
+# OPTIONAL TESTS (commented out)
+# =====================================================================
+# Active project with no tasks that has a phase budget of zero is fine; a phase
+# with tasks and a budget of zero alerts whenever projected cost is above zero.
+# Phase budget exactly equal to projected cost does NOT alert (compareTo > 0):
+#   edit Remove cabinets to 1000 and View all alerts; EXPECT no Demolition row.
+# Starting a task on the same day its dependency ends DOES alert (not isAfter):
+#   edit Install cabinets to start 2030-06-03; EXPECT the dependency row remains.
