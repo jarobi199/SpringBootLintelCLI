@@ -7,6 +7,8 @@ import io.lintel.service.ProjectService;
 import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 @Component
 public class ProjectsMenu implements IMenu {
 
@@ -35,7 +37,7 @@ public class ProjectsMenu implements IMenu {
     }
 
     public void changeProjectStatus() {
-        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
+        Project project = projectService.listProjectsAndSelect(List.of(ProjectStatus.PLANNING, ProjectStatus.IN_PROGRESS, ProjectStatus.ON_HOLD));
         if (project != null) {
             System.out.println("Select the new project status (PLANNING, IN_PROGRESS, ON_HOLD, COMPLETED):");
             ProjectStatus projectStatus = ProjectStatus.valueOf(InputHandler.getStringInput().toUpperCase());
@@ -67,7 +69,7 @@ public class ProjectsMenu implements IMenu {
     }
 
     public void editProject() {
-        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
+        Project project = projectService.listProjectsAndSelect(List.of(ProjectStatus.PLANNING, ProjectStatus.IN_PROGRESS, ProjectStatus.ON_HOLD));
         if (project != null) {
             System.out.println("Enter the new name of the project:");
             String projectName = InputHandler.getStringInput();

@@ -19,7 +19,6 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -80,13 +79,12 @@ public class ProjectService {
         }
     }
 
-    public Project listProjectsAndSelect(ProjectStatus excludeStatus) {
-        List<Project> projects = null;
+    public Project listProjectsAndSelect(List<ProjectStatus> includeStatuses) {
+        List<Project> projects;
         Project project = null;
 
-        if(excludeStatus != null) {
-            projects = projectRepository.findByUserId(SessionContext.getUser().getId()).stream()
-                    .filter(p -> !p.getStatus().equals(excludeStatus))
+        if(includeStatuses != null) {
+            projects = projectRepository.findByUserIdAndStatusIn(SessionContext.getUser().getId(), includeStatuses).stream()
                     .sorted(Comparator.comparing(Project::getName)).toList();
         }
         else
@@ -195,4 +193,7 @@ public class ProjectService {
        return budgetService.tasksOf(project).stream().allMatch(t -> t.getStatus().equals(TaskStatus.DONE));
     }
 
+    public List<Project> getAllActiveProjects() {
+        return projectRepository.findByUserIdAndStatusIn(SessionContext.getUser().getId(),List.of(ProjectStatus.PLANNING, ProjectStatus.IN_PROGRESS));
+    }
 }

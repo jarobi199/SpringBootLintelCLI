@@ -1,0 +1,310 @@
+# =====================================================================
+# Lintel test input: Vendors menu
+#
+# HOW TO USE
+#   1. DEBUG = true in InputHandler, DEBUG_FILE pointing at this file.
+#   2. Clean slate: dstucky/password exists, owns no projects, and has NO
+#      vendors. There is no way to delete a vendor from the CLI, so this run
+#      leaves its five vendors behind. Before the next run (and before
+#      running test_input_tasks.txt, which assumes no vendors), clear them:
+#        db.vendors.deleteMany({})
+#   3. Selection lists are expected to be sorted by name, the same as the
+#      vendor list view. Vendors are added out of order on purpose.
+#      Sorted: [1] Acme Plumbing [2] Bright Electric [3] Carter Carpentry
+#              [4] Delta Tile & Floor [5] Evergreen General
+#   4. Retired vendors show "(RETIRED)" after the name in selection lists.
+#   5. Add task asks for the vendor after the cost model inputs, as the code
+#      does today. If you move that prompt before the notes line, move the
+#      vendor lines in TEST 14 and TEST 17 the same way.
+#   6. The run deletes the project it creates but not the vendors.
+# =====================================================================
+
+# --- TEST 0: Login
+dstucky
+password
+
+# --- TEST 1: Main menu -> Vendors
+4
+
+# --- TEST 2: List vendors when none exist (no filter, no retired)
+# EXPECT: "There are no vendors listed."
+1
+1
+N
+
+# --- TEST 3: Add five vendors, out of alphabetical order, trade in lowercase for two
+# EXPECT: "The vendor has been successfully added!" after each
+2
+Evergreen General
+general_contractor
+404-555-0105
+hello@evergreengc.com
+Full renovations
+2
+Acme Plumbing
+plumbing
+404-555-0101
+service@acmeplumbing.com
+Licensed and insured
+2
+Delta Tile & Floor
+FLOORING
+404-555-0104
+sales@deltatile.com
+Tile and hardwood
+2
+Bright Electric
+ELECTRICAL
+404-555-0102
+info@brightelectric.com
+Rough-in and panel upgrades
+2
+Carter Carpentry
+CARPENTRY
+404-555-0103
+carter@cartercarpentry.com
+Cabinets and trim
+
+# --- TEST 4: List all, no filter, no retired
+# EXPECT: five rows sorted by name: Acme, Bright, Carter, Delta, Evergreen
+1
+1
+N
+
+# --- TEST 5: Filter by trade
+# EXPECT: Acme Plumbing only; then "There are no vendors listed." for HVAC
+1
+2
+plumbing
+N
+1
+2
+HVAC
+N
+
+# --- TEST 5b: Filter menu choice other than 1 or 2
+# EXPECT: treated as no filter, all five vendors listed
+1
+3
+N
+
+# --- TEST 6: View vendor detail, vendor with no tasks (Acme Plumbing)
+# EXPECT: VENDOR DETAILS table, then "This vendor is not assigned to any tasks."
+3
+1
+
+# --- TEST 7: View vendor detail, cancel and invalid selection
+# EXPECT: 9 prints "Invalid selection..." then cancel
+3
+0
+3
+9
+0
+
+# --- TEST 8: Edit vendor (Bright Electric is [2])
+# EXPECT: "The vendor has been edited successfully!"
+4
+2
+Bright Electric & Lighting
+ELECTRICAL
+404-555-0199
+info@brightelectric.com
+Rough-in, panels, and lighting
+
+# --- TEST 9: Edit vendor, cancel; then view the edit
+# EXPECT: detail shows the new name, phone, and notes
+4
+0
+3
+2
+
+# --- TEST 10: Retire vendor, cancel, N, then Y (Carter Carpentry is [3])
+# EXPECT: nothing for cancel and N; "The vendor has been successfully retired!" for Y
+5
+0
+5
+3
+N
+5
+3
+Y
+
+# --- TEST 11: List with and without retired vendors
+# EXPECT: four rows without retired (no Carter); five rows with retired, Carter RETIRED? true
+1
+1
+N
+1
+1
+Y
+
+# --- TEST 12: Trade filter and retired vendors
+# CARPENTRY without retired: "There are no vendors listed."
+# CARPENTRY with retired: Carter Carpentry
+# PLUMBING with retired: Acme Plumbing (not retired, so it must still appear)
+1
+2
+CARPENTRY
+N
+1
+2
+carpentry
+Y
+1
+2
+PLUMBING
+Y
+
+# --- TEST 13: Edit a retired vendor, then view it (Carter Carpentry is still [3])
+# EXPECT: edited; detail shows the new name and RETIRED? true
+4
+3
+Carter Carpentry LLC
+CARPENTRY
+404-555-0103
+carter@cartercarpentry.com
+Cabinets, trim, and built-ins
+3
+3
+
+# --- TEST 14: Setup, a project, two phases, and tasks with vendors
+# EXPECT in each Add task vendor list: [1] Acme [2] Bright Electric & Lighting [3] Delta [4] Evergreen
+#         (no Carter Carpentry LLC because it is retired)
+0
+1
+2
+Kitchen Remodel
+Full gut renovation of the main kitchen
+0
+2
+2
+1
+Rough-In
+2500
+Demolition and rough plumbing and electrical
+2
+1
+Finishes
+9000
+Cabinets and fixtures
+0
+3
+# Remove cabinets, Rough-In, vendor [4] Evergreen General
+2
+1
+1
+Remove cabinets
+2026-09-01
+3
+Take out all cabinets
+FIXED_BID
+1200
+4
+# Run new plumbing, Rough-In, vendor [1] Acme Plumbing
+2
+1
+1
+Run new plumbing
+2026-09-04
+2
+Supply and drain lines
+FIXED_BID
+800
+1
+# Rewire kitchen, Rough-In, vendor [2] Bright Electric & Lighting
+2
+1
+1
+Rewire kitchen
+2026-09-04
+3
+New circuits
+HOURLY_LABOR
+75
+12
+2
+# Replace faucets, Finishes, vendor [1] Acme Plumbing
+2
+1
+2
+Replace faucets
+2026-09-12
+1
+New fixtures
+FIXED_BID
+250
+1
+# Haul debris, Finishes, no vendor (0 cancels the vendor list)
+2
+1
+2
+Haul debris
+2026-09-13
+1
+Dumpster pickup
+FIXED_BID
+300
+0
+0
+4
+
+# --- TEST 15: View vendor detail with tasks (all-vendors list: Acme [1], Bright [2], Carter [3], Delta [4], Evergreen [5])
+# Acme: Kitchen Remodel | Rough-In | Run new plumbing | $800.00 and Kitchen Remodel | Finishes | Replace faucets | $250.00
+# Evergreen: Remove cabinets $1,200.00
+# Bright: Rewire kitchen $900.00
+# Delta: no PROJECTS table
+3
+1
+3
+5
+3
+2
+3
+4
+
+# --- TEST 16: Retire a vendor that is in use (Acme Plumbing is [1])
+# EXPECT: "The vendor has been successfully retired!"; its tasks keep it
+5
+1
+Y
+3
+1
+
+# --- TEST 17: A task keeps its retired vendor, and the vendor list for new tasks leaves it out
+# View task detail: project [1], phase [1], task [2] Run new plumbing, EXPECT vendor Acme Plumbing
+# Add task: EXPECT vendor list [1] Bright Electric & Lighting [2] Delta [3] Evergreen (no Acme, no Carter)
+0
+3
+1
+1
+1
+2
+2
+1
+2
+Paint cabinets
+2026-09-14
+2
+Two coats
+FIXED_BID
+500
+0
+0
+
+# --- TEST 18: Back to main, delete the project, then Exit
+# EXPECT: "No projects found." (vendors remain, see the header)
+1
+6
+1
+Y
+1
+1
+0
+0
+
+# =====================================================================
+# OPTIONAL TESTS (commented out)
+# =====================================================================
+# Retire list leaves out retired vendors (run after TEST 10):
+#   5   EXPECT: [1] Acme Plumbing [2] Bright Electric & Lighting [3] Delta Tile & Floor [4] Evergreen General
+#   then 0 to cancel

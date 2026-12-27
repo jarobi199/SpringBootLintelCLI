@@ -10,6 +10,7 @@ import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Component
 public class PhasesMenu implements IMenu {
@@ -39,7 +40,7 @@ public class PhasesMenu implements IMenu {
     }
 
     public void removePhase() {
-        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
+        Project project = projectService.listProjectsAndSelect(List.of(ProjectStatus.PLANNING, ProjectStatus.IN_PROGRESS, ProjectStatus.ON_HOLD));
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
             if (phase != null) {
@@ -65,7 +66,7 @@ public class PhasesMenu implements IMenu {
     }
 
     public void editPhase() {
-        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
+        Project project = projectService.listProjectsAndSelect(List.of(ProjectStatus.PLANNING, ProjectStatus.IN_PROGRESS, ProjectStatus.ON_HOLD));
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
             if (phase != null) {
@@ -83,7 +84,7 @@ public class PhasesMenu implements IMenu {
     }
 
     public void addPhase() {
-        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
+        Project project = projectService.listProjectsAndSelect(List.of(ProjectStatus.PLANNING, ProjectStatus.IN_PROGRESS, ProjectStatus.ON_HOLD));
         if (project != null) {
             System.out.println("Enter the phase name:");
             String phaseName = InputHandler.getStringInput();

@@ -57,7 +57,7 @@ public class TasksMenu implements IMenu {
     }
 
     public void editTask() {
-        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
+        Project project = projectService.listProjectsAndSelect(List.of(ProjectStatus.PLANNING, ProjectStatus.IN_PROGRESS, ProjectStatus.ON_HOLD));
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
             if (phase != null) {
@@ -93,7 +93,7 @@ public class TasksMenu implements IMenu {
     }
 
     public void recordClearActualCost() {
-        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
+        Project project = projectService.listProjectsAndSelect(List.of(ProjectStatus.PLANNING, ProjectStatus.IN_PROGRESS, ProjectStatus.ON_HOLD));
 
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
@@ -130,7 +130,7 @@ public class TasksMenu implements IMenu {
 
     public void updateTaskStatus() {
         boolean answer = true;
-        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
+        Project project = projectService.listProjectsAndSelect(List.of(ProjectStatus.PLANNING, ProjectStatus.IN_PROGRESS, ProjectStatus.ON_HOLD));
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
             if (phase != null) {
@@ -152,7 +152,7 @@ public class TasksMenu implements IMenu {
     }
 
     public void removeDependency() {
-        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
+        Project project = projectService.listProjectsAndSelect(List.of(ProjectStatus.PLANNING, ProjectStatus.IN_PROGRESS, ProjectStatus.ON_HOLD));
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
             if (phase != null) {
@@ -180,7 +180,7 @@ public class TasksMenu implements IMenu {
     }
 
     public void addDependency() {
-        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
+        Project project = projectService.listProjectsAndSelect(List.of(ProjectStatus.PLANNING, ProjectStatus.IN_PROGRESS, ProjectStatus.ON_HOLD));
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
             if (phase != null) {
@@ -197,7 +197,7 @@ public class TasksMenu implements IMenu {
     }
 
     public void removeTask() {
-        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
+        Project project = projectService.listProjectsAndSelect(List.of(ProjectStatus.PLANNING, ProjectStatus.IN_PROGRESS, ProjectStatus.ON_HOLD));
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
             if (phase != null) {
@@ -227,7 +227,7 @@ public class TasksMenu implements IMenu {
     }
 
     public void addTask() {
-        Project project = projectService.listProjectsAndSelect(ProjectStatus.COMPLETED);
+        Project project = projectService.listProjectsAndSelect(List.of(ProjectStatus.PLANNING, ProjectStatus.IN_PROGRESS, ProjectStatus.ON_HOLD));
         if (project != null) {
             Phase phase = phaseService.listPhasesAndSelect(project);
             if (phase != null) {
