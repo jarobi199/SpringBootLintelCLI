@@ -14,11 +14,12 @@ public class MainMenu implements IMenu {
     private final TasksMenu tasksMenu;
     private final VendorsMenu vendorsMenu;
     private final AlertsMenu alertsMenu;
+    private final ReportsMenu reportsMenu;
     private final GoodbyeMenu goodbyeMenu;
 
     public MainMenu(AuthenticateMenu authenticateMenu,
                     ProjectsMenu projectsMenu, PhasesMenu phasesMenu,
-                    SettingsMenu settingsMenu, TasksMenu tasksMenu, VendorsMenu vendorsMenu, AlertsMenu alertsMenu,
+                    SettingsMenu settingsMenu, TasksMenu tasksMenu, VendorsMenu vendorsMenu, AlertsMenu alertsMenu, ReportsMenu reportsMenu,
                     GoodbyeMenu goodbyeMenu) {
         this.authenticateMenu = authenticateMenu;
         this.projectsMenu = projectsMenu;
@@ -27,6 +28,7 @@ public class MainMenu implements IMenu {
         this.tasksMenu = tasksMenu;
         this.vendorsMenu = vendorsMenu;
         this.alertsMenu = alertsMenu;
+        this.reportsMenu = reportsMenu;
         this.goodbyeMenu = goodbyeMenu;
     }
 
@@ -47,6 +49,7 @@ public class MainMenu implements IMenu {
                 case 2 -> phasesMenu;
                 case 3 -> tasksMenu;
                 case 4 -> vendorsMenu;
+                case 5 -> reportsMenu;
                 case 6 -> alertsMenu;
                 case 7 -> settingsMenu;
                 case 0 -> goodbyeMenu;

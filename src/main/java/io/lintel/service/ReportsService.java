@@ -6,6 +6,8 @@ import io.lintel.model.Vendor;
 import io.lintel.model.VendorSpendLine;
 import io.lintel.repository.TaskRepository;
 import io.lintel.repository.VendorRepository;
+import io.lintel.util.BarChartUtil;
+import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -33,5 +35,19 @@ public class ReportsService {
             vendorSpendLines.add(new VendorSpendLine(vendor.getName(), taskCount, projectTotal));
         }
 
+        if(!vendorSpendLines.isEmpty()) {
+            BarChartUtil.Builder barChartBuilder = BarChartUtil.builder()
+                    .title("SPEND BY VENDOR")
+                    .valueFormat("%.1f");
+            for(VendorSpendLine vsl : vendorSpendLines) {
+                barChartBuilder.bar(vsl.vendorName(), vsl.taskCount(), InputHandler.formatAsMoney(vsl.projectTotal().doubleValue()) + " - Projected Total");
+            }
+            barChartBuilder.render();
+        }
+        else
+        {
+            System.out.println("There are either no vendors listed or vendors assigned to tasks.");
+        }
     }
+
 }
