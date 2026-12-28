@@ -1,9 +1,12 @@
 package io.lintel.service;
 
+import io.github.kusoroadeolu.clique.Clique;
+import io.github.kusoroadeolu.clique.components.Table;
+import io.github.kusoroadeolu.clique.configuration.TableType;
 import io.lintel.authentication.SessionContext;
-import io.lintel.model.Task;
-import io.lintel.model.Vendor;
-import io.lintel.model.VendorSpendLine;
+import io.lintel.model.*;
+import io.lintel.repository.PhaseRepository;
+import io.lintel.repository.ProjectRepository;
 import io.lintel.repository.TaskRepository;
 import io.lintel.repository.VendorRepository;
 import io.lintel.util.BarChartUtil;
@@ -12,17 +15,24 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
 public class ReportsService {
 
+    private final ProjectRepository projectRepository;
     private final VendorRepository vendorRepository;
     private final TaskRepository taskRepository;
+    private final PhaseRepository phaseRepository;
+    private final BudgetService budgetService;
 
-    public ReportsService(VendorRepository vendorRepository, TaskRepository taskRepository) {
+    public ReportsService(ProjectRepository projectRepository, VendorRepository vendorRepository, TaskRepository taskRepository, PhaseRepository phaseRepository, BudgetService budgetService) {
+        this.projectRepository = projectRepository;
         this.vendorRepository = vendorRepository;
         this.taskRepository = taskRepository;
+        this.phaseRepository = phaseRepository;
+        this.budgetService = budgetService;
     }
 
     public void spendByVendor() {
@@ -50,4 +60,24 @@ public class ReportsService {
         }
     }
 
+    public void mostExpensiveTasks() {
+       List<Project>  projects = projectRepository.findByUserId(SessionContext.getUser().getId());
+       for(Project project : projects) {
+           List<Task>  tasks = budgetService.tasksOf(project).stream().sorted(Comparator.comparing(Task::getProjectedCost).reversed()).toList();
+           System.out.println("| MOST EXPENSIVE TASKS |");
+           Table mostExpensiveTable = Clique.table(TableType.BOX_DRAW)
+                   .headers(
+                           "[*blue, bold]PROJECT[/]",
+                           "[*blue, bold]PHASE[/]",
+                           "[*blue, bold]TASK[/]",
+                           "[*blue, bold]COST MODEL TYPE[/]",
+                           "[*blue, bold]PROJECTED COST[/]"
+                   );
+           tasks.forEach(task -> {
+           Phase phase = phaseRepository.findById(task.getPhaseId()).orElse(null);
+               mostExpensiveTable.row(project.getName(), phase != null ? phase.getName() : null, task.getName(), task.getCostModel().getClass().getSimpleName(), InputHandler.formatAsMoney(task.getProjectedCost().doubleValue()));
+           });
+           mostExpensiveTable.render();
+       }
+    }
 }
