@@ -89,6 +89,13 @@ public class ReportsService {
         BigDecimal projectedCosts =  budgetService.projected(budgetService.tasksOf(project));
         budgetLines.add(new BudgetLine(project.getClass().getSimpleName(), project.getName(), null, null, null, projectBudget, (projectedCosts.compareTo(projectBudget) > 0)));
 
+        //Phase
+        List<Phase> phases = budgetService.phasesOf(project);
+        for(Phase phase : phases) {
+            BigDecimal phaseProjectedCosts =  budgetService.projected(budgetService.tasksOf(phase));
+            budgetLines.add(new BudgetLine(phase.getClass().getSimpleName(), phase.getName(), null, null, null, phase.getBudget(), (phaseProjectedCosts.compareTo(projectBudget) > 0)));
+        }
+
         System.out.println("| BUDGET TREE |");
         Table budgetLinesTable = Clique.table(TableType.BOX_DRAW)
                 .headers(
