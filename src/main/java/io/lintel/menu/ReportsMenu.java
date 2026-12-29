@@ -1,17 +1,23 @@
 package io.lintel.menu;
 
+import io.lintel.enums.ProjectStatus;
 import io.lintel.interfaces.IMenu;
+import io.lintel.model.Project;
 import io.lintel.service.*;
 import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 @Component
 public class ReportsMenu implements IMenu {
 
+    private final ProjectService projectService;
     private final ReportsService  reportsService;
 
-    public ReportsMenu(ReportsService projectService) {
-        this.reportsService = projectService;
+    public ReportsMenu(ProjectService projectService, ReportsService reportsService) {
+        this.projectService = projectService;
+        this.reportsService = reportsService;
     }
 
     @Override
@@ -21,11 +27,19 @@ public class ReportsMenu implements IMenu {
             printOptions();
             choice = InputHandler.getIntegerInput();
             switch (choice) {
+                case 1 -> budgetTree();
                 case 2 -> spendByVendor();
                 case 3 -> mostExpensiveTasks();
             }
         }
         while (choice != 0);
+    }
+
+    public void budgetTree() {
+        Project project = projectService.listProjectsAndSelect(List.of(ProjectStatus.PLANNING, ProjectStatus.IN_PROGRESS, ProjectStatus.ON_HOLD, ProjectStatus.COMPLETED));
+        if (project != null) {
+            reportsService.budgetTree(project);
+        }
     }
 
     public void mostExpensiveTasks() {

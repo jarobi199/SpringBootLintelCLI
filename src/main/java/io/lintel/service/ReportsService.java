@@ -80,4 +80,33 @@ public class ReportsService {
            mostExpensiveTable.render();
        }
     }
+
+    public void budgetTree(Project project) {
+        List<BudgetLine>  budgetLines = new ArrayList<>();
+
+        //Project
+        BigDecimal projectBudget = budgetService.budget(project);
+        BigDecimal projectedCosts =  budgetService.projected(budgetService.tasksOf(project));
+        budgetLines.add(new BudgetLine(project.getClass().getSimpleName(), project.getName(), null, null, null, projectBudget, (projectedCosts.compareTo(projectBudget) > 0)));
+
+        System.out.println("| BUDGET TREE |");
+        Table budgetLinesTable = Clique.table(TableType.BOX_DRAW)
+                .headers(
+                        "[*blue, bold]DEPTH[/]",
+                        "[*blue, bold]LABEL[/]",
+                        "[*blue, bold]ESTIMATED COST[/]",
+                        "[*blue, bold]ACTUAL COST[/]",
+                        "[*blue, bold]PROJECTED COST[/]",
+                        "[*blue, bold]BUDGET[/]",
+                        "[*blue, bold]OVER BUDGET?[/]"
+                );
+        budgetLines.forEach(budgetLine -> {
+            budgetLinesTable.row(budgetLine.depth(), budgetLine.label(), (budgetLine.estimatedCost() != null) ? InputHandler.formatAsMoney(budgetLine.estimatedCost().doubleValue()) : "N/A",
+                    (budgetLine.actualCost() != null) ? InputHandler.formatAsMoney(budgetLine.actualCost().doubleValue()) : "N/A",
+                    (budgetLine.projectedCost() != null) ? InputHandler.formatAsMoney(budgetLine.projectedCost().doubleValue()) : "N/A",
+                    (budgetLine.budget() != null) ? InputHandler.formatAsMoney(budgetLine.budget().doubleValue()) : "N/A", String.valueOf(budgetLine.overBudget()));
+        });
+        budgetLinesTable.render();
+    }
+
 }
