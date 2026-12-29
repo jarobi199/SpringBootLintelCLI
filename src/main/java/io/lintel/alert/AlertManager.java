@@ -28,5 +28,4 @@ public class AlertManager {
                         .thenComparing(r -> r.project().getName()))
                 .collect(Collectors.toList());
     }
-
 }

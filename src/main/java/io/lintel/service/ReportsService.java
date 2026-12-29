@@ -96,6 +96,12 @@ public class ReportsService {
             budgetLines.add(new BudgetLine(phase.getClass().getSimpleName(), phase.getName(), null, null, null, phase.getBudget(), (phaseProjectedCosts.compareTo(projectBudget) > 0)));
         }
 
+        //Task
+        List<Task> tasks = budgetService.tasksOf(project);
+        for(Task task : tasks) {
+            budgetLines.add(new BudgetLine(task.getClass().getSimpleName(), task.getName(), task.getEstimatedCost(), task.getActualCost(), task.getProjectedCost(), null, false));
+        }
+
         System.out.println("| BUDGET TREE |");
         Table budgetLinesTable = Clique.table(TableType.BOX_DRAW)
                 .headers(
@@ -107,12 +113,11 @@ public class ReportsService {
                         "[*blue, bold]BUDGET[/]",
                         "[*blue, bold]OVER BUDGET?[/]"
                 );
-        budgetLines.forEach(budgetLine -> {
-            budgetLinesTable.row(budgetLine.depth(), budgetLine.label(), (budgetLine.estimatedCost() != null) ? InputHandler.formatAsMoney(budgetLine.estimatedCost().doubleValue()) : "N/A",
-                    (budgetLine.actualCost() != null) ? InputHandler.formatAsMoney(budgetLine.actualCost().doubleValue()) : "N/A",
-                    (budgetLine.projectedCost() != null) ? InputHandler.formatAsMoney(budgetLine.projectedCost().doubleValue()) : "N/A",
-                    (budgetLine.budget() != null) ? InputHandler.formatAsMoney(budgetLine.budget().doubleValue()) : "N/A", String.valueOf(budgetLine.overBudget()));
-        });
+        budgetLines.forEach(budgetLine -> budgetLinesTable.row(budgetLine.depth(), budgetLine.label(), (budgetLine.estimatedCost() != null) ? InputHandler.formatAsMoney(budgetLine.estimatedCost().doubleValue()) : "N/A",
+                (budgetLine.actualCost() != null) ? InputHandler.formatAsMoney(budgetLine.actualCost().doubleValue()) : "N/A",
+                (budgetLine.projectedCost() != null) ? InputHandler.formatAsMoney(budgetLine.projectedCost().doubleValue()) : "N/A",
+                (budgetLine.budget() != null) ? InputHandler.formatAsMoney(budgetLine.budget().doubleValue()) : "N/A",
+                (budgetLine.overBudget()) ? "[red, bold]YES[/]" : ""));
         budgetLinesTable.render();
     }
 
