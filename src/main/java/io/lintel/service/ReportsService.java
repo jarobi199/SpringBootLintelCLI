@@ -122,6 +122,18 @@ public class ReportsService {
     }
 
     public void projectSchedule(Project project) {
-        
+        System.out.println("| PROJECT SCHEDULE |");
+        System.out.println("PROJECT: " + project.getName());
+        System.out.println();
+
+        System.out.println("| PHASES |");
+        List<Phase> phases = budgetService.phasesOf(project);
+        if(phases.isEmpty()) {
+            System.out.println("There are no phases for this project.");
+        }
+        else
+        {
+
+        }
     }
 }
