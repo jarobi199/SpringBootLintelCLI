@@ -121,4 +121,7 @@ public class ReportsService {
         budgetLinesTable.render();
     }
 
+    public void projectSchedule(Project project) {
+        
+    }
 }

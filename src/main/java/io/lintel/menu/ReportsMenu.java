@@ -30,9 +30,17 @@ public class ReportsMenu implements IMenu {
                 case 1 -> budgetTree();
                 case 2 -> spendByVendor();
                 case 3 -> mostExpensiveTasks();
+                case 4 -> projectSchedule();
             }
         }
         while (choice != 0);
+    }
+
+    public void projectSchedule() {
+        Project project = projectService.listProjectsAndSelect(List.of(ProjectStatus.PLANNING, ProjectStatus.IN_PROGRESS, ProjectStatus.ON_HOLD, ProjectStatus.COMPLETED));
+        if (project != null) {
+            reportsService.projectSchedule(project);
+        }
     }
 
     public void budgetTree() {
