@@ -14,6 +14,8 @@ import io.lintel.util.InputHandler;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -133,7 +135,17 @@ public class ReportsService {
         }
         else
         {
+            for(Phase phase : phases) {
+                List<Task> tasks = budgetService.tasksOf(phase);
+                LocalDate startDate = budgetService.startDate(tasks);
+                LocalDate endDate =  budgetService.endDate(tasks);
 
+                System.out.println("PHASE NAME: " + phase.getName());
+                System.out.println("START DATE: " + startDate);
+                System.out.println("END DATE: " + endDate);
+                System.out.println("LENGTH IN DAYS: " + ((startDate != null && endDate != null) ? ChronoUnit.DAYS.between(startDate, endDate) : 0));
+                System.out.println();
+            }
         }
     }
 }
