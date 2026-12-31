@@ -95,7 +95,7 @@ public class ReportsService {
         List<Phase> phases = budgetService.phasesOf(project);
         for(Phase phase : phases) {
             BigDecimal phaseProjectedCosts =  budgetService.projected(budgetService.tasksOf(phase));
-            budgetLines.add(new BudgetLine(phase.getClass().getSimpleName(), phase.getName(), null, null, null, phase.getBudget(), (phaseProjectedCosts.compareTo(projectBudget) > 0)));
+            budgetLines.add(new BudgetLine(phase.getClass().getSimpleName(), phase.getName(), null, null, null, phase.getBudget(), (phaseProjectedCosts.compareTo(phase.getBudget()) > 0)));
         }
 
         //Task
