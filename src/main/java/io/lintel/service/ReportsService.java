@@ -129,6 +129,7 @@ public class ReportsService {
         System.out.println();
 
         System.out.println("| PHASES |");
+        System.out.println();
         List<Phase> phases = budgetService.phasesOf(project);
         if(phases.isEmpty()) {
             System.out.println("There are no phases for this project.");
@@ -136,7 +137,7 @@ public class ReportsService {
         else
         {
             for(Phase phase : phases) {
-                List<Task> tasks = budgetService.tasksOf(phase);
+                List<Task> tasks = budgetService.tasksOf(phase).stream().sorted(Comparator.comparing(Task::getStartDate)).toList();
                 LocalDate startDate = budgetService.startDate(tasks);
                 LocalDate endDate =  budgetService.endDate(tasks);
 
@@ -144,6 +145,24 @@ public class ReportsService {
                 System.out.println("START DATE: " + startDate);
                 System.out.println("END DATE: " + endDate);
                 System.out.println("LENGTH IN DAYS: " + ((startDate != null && endDate != null) ? ChronoUnit.DAYS.between(startDate, endDate) : 0));
+                System.out.println();
+
+                if(tasks.isEmpty()) {
+                    System.out.println("There are no tasks for this phase.");
+                }
+                else
+                {
+                    Table taskTable = Clique.table(TableType.BOX_DRAW)
+                            .headers(
+                                    "[*blue, bold]TASK[/]",
+                                    "[*blue, bold]START DATE[/]",
+                                    "[*blue, bold]END DATE[/]",
+                                    "[*blue, bold]STATUS[/]"
+                            );
+                    tasks.forEach(t -> taskTable.row(t.getName(), t.getStartDate().toString(), t.getEndDate().toString(), t.getStatus().name()));
+                    taskTable.render();
+                }
+                System.out.println("------------------------------------------------------------------------");
                 System.out.println();
             }
         }
