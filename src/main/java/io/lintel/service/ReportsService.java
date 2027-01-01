@@ -42,17 +42,21 @@ public class ReportsService {
         List<VendorSpendLine> vendorSpendLines = new ArrayList<>();
 
         for(Vendor vendor : vendors) {
-            BigDecimal projectTotal = taskRepository.findByVendorId(vendor.getId()).stream().map(Task::getProjectedCost).reduce(BigDecimal.ZERO, BigDecimal::add);
-            int taskCount = taskRepository.findByVendorId(vendor.getId()).size();
+            List<Task> tasks = taskRepository.findByVendorId(vendor.getId());
+            BigDecimal projectTotal = tasks.stream().map(Task::getProjectedCost).reduce(BigDecimal.ZERO, BigDecimal::add);
+            int taskCount =tasks.size();
             vendorSpendLines.add(new VendorSpendLine(vendor.getName(), taskCount, projectTotal));
         }
+        vendorSpendLines = vendorSpendLines.stream().sorted(Comparator.comparing(VendorSpendLine::projectTotal).reversed()).toList();
 
         if(!vendorSpendLines.isEmpty()) {
             BarChartUtil.Builder barChartBuilder = BarChartUtil.builder()
                     .title("SPEND BY VENDOR")
                     .valueFormat("%.1f");
             for(VendorSpendLine vsl : vendorSpendLines) {
-                barChartBuilder.bar(vsl.vendorName(), vsl.taskCount(), InputHandler.formatAsMoney(vsl.projectTotal().doubleValue()) + " - Projected Total");
+                if(vsl.taskCount() > 0) {
+                    barChartBuilder.bar(vsl.vendorName(), vsl.projectTotal().doubleValue(), vsl.taskCount() + " tastings");
+                }
             }
             barChartBuilder.render();
         }
